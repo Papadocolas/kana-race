@@ -9,7 +9,13 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-mode=light]){color-scheme:dark;--bg:hsl(var(--h) 27% 8%);--card:hsl(var(--h) 22% 14%);--ink:hsl(var(--h) 30% 95%);--edge:hsl(var(--h) 45% 60%);--bad:#ef6a57}}
 :root[data-theme=dark]:not([data-mode=light]),:root[data-mode=dark]{color-scheme:dark;--bg:hsl(var(--h) 27% 8%);--card:hsl(var(--h) 22% 14%);--ink:hsl(var(--h) 30% 95%);--edge:hsl(var(--h) 45% 60%);--bad:#ef6a57}
 .lede{font-size:20px;font-weight:700;line-height:1.35;margin:0}
-input[type=range]{padding:0;border:0;background:none;accent-color:var(--edge)}
+#pad{position:relative;height:190px;border:2px solid var(--edge);border-radius:12px;overflow:hidden;cursor:crosshair;touch-action:none;background:linear-gradient(#fff,#fff0 50%,#0000 50%,#000),linear-gradient(90deg,#808080 10%,#0000 10%),linear-gradient(90deg,red 10%,#ff0 26.4%,#0f0 42.7%,#0ff 59.1%,#00f 75.5%,#f0f 91.8%,#ff0080 100%)}
+#pad:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#pad i{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #000,0 3px 8px #0006;transition:scale .25s var(--spring)}
+#pad:active i{scale:1.35}
+#pad i[hidden]{display:none}
+.hint{display:flex;gap:10px;align-items:center;margin:10px 0 0;font-size:15px;color:var(--soft);line-height:1.35}
+#chip{flex:none;width:34px;height:34px;box-sizing:border-box;border-radius:8px;border:2px solid var(--edge);background:var(--edge)}
 #swatches button{border-left-width:16px}
 #swatches [aria-pressed=true]{outline:3px solid var(--ink)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -19,13 +25,13 @@ h1{margin:0 0 4px;font-size:30px}
 [hidden]{display:none!important}
 button,input,select{font:inherit;width:100%;box-sizing:border-box;margin-top:10px;padding:13px;border-radius:10px;border:2px solid var(--edge);background:var(--card);color:var(--ink)}
 button{font-weight:700;cursor:pointer;touch-action:manipulation}
-button.main{background:var(--edge);color:var(--bg)}
+button.main{background:var(--edge);color:var(--on)}
 button:focus-visible{outline:3px solid var(--ink)}
 .tile{margin:12px auto;width:min(70vw,260px);aspect-ratio:3/4;background:var(--card);border:14px solid var(--edge);border-radius:14px;display:grid;place-items:center;font:600 min(36vw,140px) "Klee One",serif}
 .bar{height:8px;background:var(--edge);border-radius:4px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .grid button{min-height:64px}
-button.right{background:var(--edge);color:var(--bg)}
+button.right{background:var(--edge);color:var(--on)}
 button.wrong{border-color:var(--bad);color:var(--bad)}
 li{padding:6px 0}
 #msg{color:var(--bad);white-space:pre-line}
@@ -37,7 +43,7 @@ header{margin-bottom:32px}
 header h1{font:600 clamp(54px,17vw,76px)/1 "Klee One",serif;letter-spacing:-.02em;margin:0 0 20px;white-space:nowrap}
 header .lede{font-size:22px;line-height:1.4;max-width:17em;text-wrap:balance}
 header .rule{margin:10px 0 0;color:var(--soft)}
-:root{--soft:color-mix(in srgb,var(--ink) 72%,var(--bg));--spring:cubic-bezier(.3,1.5,.5,1);--glide:cubic-bezier(.2,.8,.2,1)}
+:root{--on:var(--bg);--soft:color-mix(in srgb,var(--ink) 72%,var(--bg));--spring:cubic-bezier(.3,1.5,.5,1);--glide:cubic-bezier(.2,.8,.2,1)}
 button,.pick label{transition:scale .25s var(--spring),background-color .2s,color .2s,border-color .2s}
 .row{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;margin:0;padding:15px 18px}
 .row b{display:block;font-size:20px;line-height:1.25}
@@ -59,10 +65,10 @@ button,.pick label{transition:scale .25s var(--spring),background-color .2s,colo
 .pick legend{padding:0;margin-bottom:8px;font-size:15px;color:var(--soft)}
 .pick label{position:relative;box-sizing:border-box;min-height:48px;display:grid;place-items:center;text-align:center;padding:8px 6px;border:2px solid color-mix(in srgb,var(--edge) 40%,var(--card));border-radius:8px;background:var(--card);font-size:15px;line-height:1.25;cursor:pointer}
 .pick input{position:absolute;inset:0;margin:0;padding:0;opacity:0;cursor:pointer}
-.pick label:has(:checked){background:var(--edge);border-color:var(--edge);color:var(--bg);font-weight:700}
+.pick label:has(:checked){background:var(--edge);border-color:var(--edge);color:var(--on);font-weight:700}
 .pick label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 .pick label:active{scale:.95}
-.decks{grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0}
+.decks{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 18px}
 .decks label{padding:10px 2px 9px;font-size:14px}
 .decks i{font:600 32px/1.2 "Klee One",serif;letter-spacing:-.08em;transition:scale .4s var(--spring)}
 .decks :checked+i{scale:1.14}
@@ -82,7 +88,7 @@ body:not(.home) #art{opacity:0}
 .exit{animation:sink .2s ease-in both;pointer-events:none}
 @keyframes rise{from{opacity:0;translate:0 26px}}
 @keyframes sink{to{opacity:0;translate:0 -18px}}
-#wipe{position:fixed;inset:-1px;z-index:9;display:grid;place-items:center;background:var(--edge);color:var(--bg);visibility:hidden;translate:0 100%}
+#wipe{position:fixed;inset:-1px;z-index:9;display:grid;place-items:center;background:var(--edge);color:var(--on);visibility:hidden;translate:0 100%}
 #wipe span{font:600 min(30vw,150px)/1 "Klee One",serif}
 #wipe.go{visibility:visible;animation:wipe 1.15s both}
 #wipe.go span{animation:shout 1.15s both}
@@ -134,7 +140,7 @@ button:disabled{opacity:.6;cursor:default}
 .p1 .place{background:#e2b23c;color:#2b1f00}.p2 .place{background:#c3cad0;color:#1d2226}.p3 .place{background:#d29a6a;color:#2b1503}
 .ava{width:36px;height:46px;box-sizing:border-box;display:grid;place-items:center;border-radius:6px;background:hsl(var(--a) 42% 36%);color:#fff;font:600 21px/1 "Klee One",serif}
 .who b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
-.who em{font-style:normal;font-size:13px;font-weight:700;padding:1px 7px;margin-left:7px;border-radius:9px;background:var(--edge);color:var(--bg);white-space:nowrap}
+.who em{font-style:normal;font-size:13px;font-weight:700;padding:1px 7px;margin-left:7px;border-radius:9px;background:var(--edge);color:var(--on);white-space:nowrap}
 .who small{font-size:14px;color:var(--soft)}
 .pips{display:flex;gap:4px;margin-top:6px}
 .pips i{width:16px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,var(--card))}
@@ -149,7 +155,16 @@ button:disabled{opacity:.6;cursor:default}
 .seat.open .ava{background:none;border:2px dashed var(--edge);color:var(--edge)}
 .join{animation:join .5s calc(var(--i,0)*.07s) var(--glide) both}
 .bump{animation:pop .5s}
-.tick{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--edge);color:var(--bg);font-size:16px;font-weight:700}
+.deckbox{margin:20px 0 16px}.deckbox h2{margin:0 0 2px}.deckbox p{margin:0 0 10px;font-size:15px;color:var(--soft)}.deckbox:empty{display:none}.deckbox p[hidden]+.four{margin-top:12px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.four button{position:relative;margin:0;padding:10px 2px 9px;font-size:14px;font-weight:400;line-height:1.25;border-color:color-mix(in srgb,var(--edge) 40%,var(--card));border-radius:8px}
+.four button>i{display:block;font:600 32px/1.2 "Klee One",serif;letter-spacing:-.08em}
+.four [aria-pressed=true]{background:var(--edge);border-color:var(--edge);color:var(--on);font-weight:700}
+.four .chosen>i{animation:pop .5s}
+.four .hint1{border:2px dashed var(--edge)}
+.votes{position:absolute;top:-9px;right:-5px;display:flex}
+.votes .ava{width:24px;height:30px;font-size:14px;margin-left:-9px;border:2px solid var(--card);border-radius:5px;animation:slam .4s both}
+.tick{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--edge);color:var(--on);font-size:16px;font-weight:700}
 .join .tick,.bump .tick{animation:slam .45s .1s both}
 .who em.host{background:#e2b23c;color:#2b1f00}
 #start,#again{position:relative;overflow:hidden;isolation:isolate}
@@ -179,7 +194,7 @@ button:disabled{opacity:.6;cursor:default}
 .banner h1{font:600 clamp(38px,11vw,50px)/1.08 "Klee One",serif;margin:18px 0 8px;overflow-wrap:anywhere;animation:join .5s .32s var(--spring) both}
 .banner p{margin:0 auto;max-width:19em;font-size:18px;line-height:1.4;color:var(--soft);animation:join .5s .45s both}
 .banner p.new{width:max-content;margin-top:12px;padding:5px 16px;border-radius:20px;background:#e2b23c;color:#2b1f00;font-size:16px;font-weight:700;animation:join .5s .8s var(--spring) both}
-.seal{position:relative;width:128px;height:128px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:var(--edge);color:var(--bg);font:600 68px/1 "Klee One",serif;rotate:-8deg;animation:slam .6s cubic-bezier(.3,1.3,.5,1) both}
+.seal{position:relative;width:128px;height:128px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:var(--edge);color:var(--on);font:600 68px/1 "Klee One",serif;rotate:-8deg;animation:slam .6s cubic-bezier(.3,1.3,.5,1) both}
 .seal::after{content:"";position:absolute;inset:0;border-radius:50%;border:5px solid var(--edge);animation:ring .8s .22s ease-out both}
 .win .seal{background:#e2b23c;color:#2b1f00}.win .seal::after{border-color:#e2b23c}
 .loss .seal{background:var(--bad);color:#fff;rotate:11deg;animation:slam .6s both,droop 1.1s .75s ease-in-out both}.loss .seal::after{border-color:var(--bad)}
@@ -191,12 +206,13 @@ button:disabled{opacity:.6;cursor:default}
 .tally b{display:block;font:600 36px/1 "Klee One",serif}.tally small{font-size:15px;color:var(--soft)}
 .match{background:var(--card);border:2px solid color-mix(in srgb,var(--edge) 35%,var(--card));border-radius:12px;padding:14px;margin-bottom:10px}
 .match header{display:flex;gap:12px;align-items:center;margin:0 0 10px;text-align:left}
-.match header i{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--edge);color:var(--bg);font:600 24px/1 "Klee One",serif;rotate:-8deg}
+.match header i{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--edge);color:var(--on);font:600 24px/1 "Klee One",serif;rotate:-8deg}
 .match.win header i{background:#e2b23c;color:#2b1f00}.match.loss header i{background:var(--bad);color:#fff}
 .match header b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.match header small{font-size:14px;color:var(--soft)}
 .match div.ln{display:grid;grid-template-columns:minmax(0,1fr) auto 58px;gap:10px;padding:5px 0 0 56px;font-size:16px}
 .ln span:last-child{text-align:right;color:var(--soft)}
 #recbox .decks{margin:16px 0}
+#home .fold{margin-top:14px}
 #msg:not(:empty){position:fixed;z-index:8;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:380px;margin:0 auto;padding:13px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;text-align:center;animation:toast .4s var(--spring)}
 .nudge{animation:shake .45s;border-color:var(--bad)}
 @keyframes join{from{opacity:0;translate:0 18px;scale:.96}}
@@ -221,15 +237,15 @@ button:disabled{opacity:.6;cursor:default}
 <p class="lede">Read the card. Grab the answer. Leave your friends behind.</p>
 <p class="rule">Most correct wins. Speed breaks ties.</p></header>
 <button class="main row" id="daily"><span><b>Today's challenge</b><small>One try a day. Climb the leaderboard.</small></span></button>
+<div class="fold">
+<button class="row" aria-expanded="false" aria-controls="soloBox"><span><b>Play solo</b><small>Pick your cards and race the computer</small></span></button>
+<div class="box" id="soloBox" inert><div>
 <fieldset class="pick decks"><legend>Choose your cards</legend>
 <label><input type="radio" name="set" value="h" checked><i lang="ja">あ</i>Hiragana</label>
 <label><input type="radio" name="set" value="k"><i lang="ja">ア</i>Katakana</label>
 <label><input type="radio" name="set" value="j"><i lang="ja">字</i>Kanji</label>
 <label><input type="radio" name="set" value="m"><i lang="ja">あ字</i>Mixed</label>
 </fieldset>
-<div class="fold">
-<button class="row" aria-expanded="false" aria-controls="soloBox"><span><b>Play solo</b><small>Practice, or race the computer</small></span></button>
-<div class="box" id="soloBox" inert><div>
 <fieldset class="pick modes"><legend>Race against</legend>
 <label><input type="radio" name="vs" value="" checked>No one, just practice</label>
 <label><input type="radio" name="vs" value="easy">Easy</label>
@@ -271,8 +287,9 @@ button:disabled{opacity:.6;cursor:default}
 <div class="head"><i lang="ja">色</i><div><h1>Settings</h1><p>Make it yours</p></div></div>
 <h2>Color scheme</h2>
 <div class="grid" id="swatches"></div>
-<h2><label for="hue">Mix your own</label></h2>
-<input type="range" id="hue" min="0" max="359">
+<h2 id="padname">Custom color</h2>
+<div id="pad" role="slider" tabindex="0" aria-labelledby="padname" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+<p class="hint"><span id="chip"></span><span id="padnote"></span></p>
 <h2><label for="mode">Brightness</label></h2>
 <select id="mode"><option value="">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select>
 <button class="main back">Done</button>
@@ -282,6 +299,7 @@ button:disabled{opacity:.6;cursor:default}
 <button id="room" aria-label="Copy room code"></button>
 <h2>Players</h2>
 <ul class="stands" id="players"></ul>
+<div class="deckbox" id="roomDeck"></div>
 <div id="last" hidden><h2>Last round</h2><ol class="stands" id="lastBoard"></ol></div>
 <p class="empty" id="lnote" role="status"></p>
 <button class="main" id="start">Start race</button>
@@ -297,6 +315,7 @@ button:disabled{opacity:.6;cursor:default}
 <div class="banner" id="banner" role="status"></div>
 <ol class="stands" id="board"></ol>
 <div id="ask" role="status"></div>
+<div class="deckbox" id="endDeck"></div>
 <button class="main" id="again">Play again</button>
 <button id="copy" hidden>Copy my score</button>
 <button id="toLobby" hidden>Back to room</button>
@@ -384,7 +403,7 @@ function party(){if(calm.matches)return;$("party").replaceChildren(...Array.from
 function reveal(o){const b=$("banner"),seal=el("div","seal",o.seal);seal.lang="ja";b.className="banner "+o.mood;
  b.replaceChildren(seal,el("h1","",o.title),el("p","",o.sub||""));if(o.fresh)b.append(el("p","new",o.fresh));if(o.party)party()}
 function clearEnd(){$("banner").replaceChildren();$("board").replaceChildren();$("copy").hidden=true;$("toLobby").hidden=!code;
- askBox("");const R=$("again");R.hidden=R.disabled=false;R.className="main";R.dataset.k="";R.textContent=code?"Rematch":"Play again";$("endHome").textContent=code?"Leave room":"Home"}
+ askBox("");$("endDeck").replaceChildren();const R=$("again");R.hidden=R.disabled=false;R.className="main";R.dataset.k="";R.textContent=code?"Rematch":"Play again";$("endHome").textContent=code?"Leave room":"Home"}
 
 // ---- a round between friends ----
 let room=null,roundAt=0,ready=0,settled=0,waitFor=0,seen={};
@@ -412,13 +431,14 @@ function settle(rows,quiet){settled=round;if(!rows.some(p=>p.me&&p.done))return;
 const names=l=>l.map(p=>p.me||p.id===pid?"you":p.name).join(" and ");
 function board(){if(!code||!room)return;
  const rows=roster(),busy=rows.filter(p=>!p.done&&!p.out),nx=round+1,isHost=room.host===pid;
- const here=players.map(p=>p.id===pid?{...p,vote:mine.vote}:p),others=here.filter(p=>p.id!==pid);
+ const here=players.map(p=>p.id===pid?{...p,vote:mine.vote,pick:mine.pick}:p),others=here.filter(p=>p.id!==pid);
  const yes=here.filter(p=>p.vote===nx),no=here.filter(p=>p.vote===-nx),unready=others.filter(p=>p.vote!==nx),inNow=mine.vote===nx;
  if(!playing&&no.length){
   if(inNow){declined=names(no);return void setVote(0)}
   if(mine.vote===-nx&&!yes.length)return void setVote(0)}
  render($("players"),[...[...here].sort((a,b)=>(b.id===room.host)-(a.id===room.host)).map(p=>{const b=busy.some(x=>x.id===p.id),h=p.id===room.host,ok=p.vote===nx;
    return{id:p.id,name:p.name,me:p.id===pid,host:h,busy:b,ok:ok&&!b,status:b?"Still racing":ok?"Ready to race":h?"Starts the race":"Not ready yet"}}),...(here.length<2?[{id:"open",open:true}]:[])],seat);
+ if(!playing)roomDecks(here);
  const S=$("start"),set=(b,off,text,small,cls,fill)=>{b.disabled=off;const k=text+"|"+(small||"");if(b.dataset.k!==k){b.dataset.k=k;b.replaceChildren(text,...(small?[el("small","",small)]:[]))}b.className="main "+(cls||"");b.style.setProperty("--fill",fill||0)};
  $("lnote").textContent=busy.length?"":isHost?(others.length?"You're the host. The race can start once everyone is ready.":"Share the code. You need at least one friend to race."):`${(here.find(p=>p.id===room.host)||{name:"The host"}).name} starts the race once everyone is ready.`;
  if(busy.length)set(S,true,"Waiting for "+names(busy));
@@ -464,7 +484,7 @@ function tryStart(){if(!code||playing||!room||room.round<=round)return;
  let d;try{d=JSON.parse(room.deck)}catch(e){return}
  round=room.round;roundAt=Date.now();seen={};declined="";askBox("");play(d)}
 function startRound(){if(!code||room.host!==pid)return;const n=round+1;asked=n;
- db.doc(`rooms/${code}`).set({round:n,deck:JSON.stringify(deck()),host:pid}).catch(e=>{console.error(e);asked=0;if(!playing)say("Couldn't start the race. "+HELP)})}
+ db.doc(`rooms/${code}`).set({round:n,deck:JSON.stringify(deck(room.set)),host:pid,set:room.set}).catch(e=>{console.error(e);asked=0;if(!playing)say("Couldn't start the race. "+HELP)})}
 let mine={};
 // Writes this player's own record. "vote" is the round they want next: positive for ready, negative for declined.
 const save=(extra,quiet)=>{if(!code||!db)return;Object.assign(mine,extra);return db.doc(who2(pid)).set({...mine,at:db.now()}).catch(e=>{console.error(e);if(!quiet)say("Couldn't save to the room. "+HELP)})};
@@ -473,6 +493,22 @@ const setVote=v=>{mine.vote=v;const p=save({vote:v});board();return p};
 const BOTS={easy:[4,6,.65],medium:[2.5,4,.8],hard:[1.3,2.3,.95]};
 const rank=(a,b)=>b.done-a.done||b.correct-a.correct||a.time-b.time;
 const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
+// Four card tiles. The host's tap chooses the deck; a guest's tap only suggests one, shown as their tile on the card.
+function deckPick(box,o){if(!box.firstChild){const g=el("div","four");for(const [k,[c,t]] of Object.entries(DECKS)){const i=el("i","",c);i.lang="ja";const b=el("button","",i,t,el("span","votes"));b.dataset.d=k;g.append(b)}box.append(el("h2",""),el("p",""),g)}
+ const [h,p,g]=box.children;h.textContent=o.title;p.textContent=o.note;p.hidden=!o.note;
+ for(const b of g.children){const k=b.dataset.d,on=k===o.now,v=o.votes.filter(x=>x.pick===k),sig=v.map(x=>x.id+x.name).join();
+  if(on&&b.getAttribute("aria-pressed")==="false"){b.classList.remove("chosen");void b.offsetWidth;b.classList.add("chosen")}
+  b.setAttribute("aria-pressed",on);b.classList.toggle("hint1",!!o.mine&&o.mine===k&&!on);b.onclick=()=>o.pick(k);
+  b.setAttribute("aria-label",DECKS[k][1]+(v.length?`, suggested by ${v.map(x=>x.name).join(" and ")}`:""));
+  const w=b.lastChild;if(w.dataset.s!==sig){w.dataset.s=sig;w.replaceChildren(...v.map(x=>avatar(x.name)))}}}
+function roomDecks(here){const isHost=room.host===pid,h=here.find(p=>p.id===room.host),ideas=here.filter(p=>p.id!==room.host&&DECKS[p.pick]);
+ const said=ideas.filter(p=>p.id!==pid).map(p=>`${p.name} suggests ${DECKS[p.pick][1]}.`).join(" ");
+ const o={now:room.set,votes:ideas,mine:isHost?"":mine.pick,
+  note:isHost?said||"You're the host, so you choose the cards.":DECKS[mine.pick]&&mine.pick!==room.set?`You suggested ${DECKS[mine.pick][1]}. ${h?h.name:"The host"} decides.`:`${h?h.name:"The host"} chooses the cards. Tap one to suggest it.`,
+  pick:k=>{if(isHost){if(k===room.set)return;const was=room;room={...room,set:k};board();db.doc(`rooms/${code}`).set(room).catch(e=>{console.error(e);room=was;board();say("Couldn't change the cards. "+HELP)})}
+   else{save({pick:mine.pick===k?"":k});board()}}};
+ deckPick($("roomDeck"),{...o,title:"Cards"});if(ready===round&&round)deckPick($("endDeck"),{...o,title:"Next round's cards"})}
+function soloDeck(){deckPick($("endDeck"),{title:"Change cards",note:"",now:val("set"),votes:[],pick:k=>{document.querySelector(`[name=set][value=${k}]`).checked=true;soloDeck()}})}
 const DECKS={h:["あ","Hiragana"],k:["ア","Katakana"],j:["字","Kanji"],m:["あ字","Mixed"]};
 const MODES=[["practice","練","Practice"],["easy","易","Easy computer"],["medium","中","Medium computer"],["hard","難","Hard computer"],["par","時","Beat the clock"]];
 let solo="h",day=null;
@@ -486,6 +522,7 @@ function keepBest(won,correct,time){const all=store.get("solo",{}),k=(mode||"pra
  const better=!r.best||correct>r.best.correct||(correct===r.best.correct&&time<r.best.time),had=!!r.best;
  r.plays++;if(won)r.wins++;if(better)r.best={correct,time};all[k]=r;store.set("solo",all);return better&&had?"New high score!":""}
 function finish(correct,time,marks){
+ if(mode!=="daily")soloDeck();
  const me={id:"me",name:"You",me:true,correct,time,done:true};
  if(mode==="daily")return finishDaily(correct,time,marks);
  if(bot){const c={id:"cpu",name:"Computer",correct:bot.filter(x=>x.ok).length,time:bot.reduce((s,x)=>s+x.t,0),done:true},rows=[me,c].sort(rank),o=outcome(rows);
@@ -603,14 +640,14 @@ async function enter(c,create){
   let ref=db.doc(`rooms/${c}`),snap=await ref.get();
   if(create){for(let i=0;snap.exists&&i<5;i++){c=newCode();ref=db.doc(`rooms/${c}`);snap=await ref.get()}
    if(snap.exists)return say("Couldn't find a free room code. Try again.");
-   await ref.set({round:0,deck:"",host:db.uid});snap=await ref.get()}
+   await ref.set({round:0,deck:"",host:db.uid,set:val("set")});snap=await ref.get()}
   if(!snap.exists)return say("No room has that code. Check it and try again.");
-  if(!snap.data().host)return say("That room has expired. Create a new one.");
+  if(!snap.data().host||!snap.data().set)return say("That room has expired. Create a new one.");
   code=c;bot=null;room=snap.data();round=room.round;roundAt=Date.now();seen={};ready=settled=waitFor=0;$("players").replaceChildren();$("last").hidden=true;$("room").replaceChildren(...[...c].map((x,i)=>{const e=el("span","",x);e.style.setProperty("--i",i);return e}));show("lobby");beats={};known=null;declined="";asked=noHost=0;$("start").dataset.k="";
-  await save({name:myName(),round:-1,correct:0,time:0,done:false,vote:0});
+  await save({name:myName(),round:-1,correct:0,time:0,done:false,vote:0,pick:""});
   const lost=()=>say("Lost connection to the room. Leave and rejoin.");
   unsubs=[db.collection(`rooms/${c}/players`).onSnapshot(gotPlayers,lost),
-   ref.onSnapshot(s=>{if(s.exists){room=s.data();tryStart();if(!playing)board()}},lost)];
+   ref.onSnapshot(s=>{if(s.exists){const old=room;room=s.data();if(old&&old.set!==room.set&&room.host!==pid&&!playing)say(`${(players.find(p=>p.id===room.host)||{name:"The host"}).name} switched to ${DECKS[room.set][1]}`);tryStart();if(!playing)board()}},lost)];
  }catch(e){console.error(e);say("Couldn't open the room. "+HELP)}
 }
 $("solo").onclick=()=>startSolo(val("vs"));
@@ -619,7 +656,7 @@ $("toSolo").onclick=()=>showRecords("solo");$("toMatches").onclick=()=>showRecor
 document.querySelectorAll("[name=rec]").forEach(r=>r.onchange=drawRecords);
 $("toLobby").onclick=()=>{declined="";setVote(0);show("lobby")};
 $("room").onclick=()=>navigator.clipboard.writeText(code).then(()=>say("Room code copied")).catch(()=>say("Room code: "+code));
-$("name").value=store.get("name","");$("name").oninput=()=>store.set("name",$("name").value);
+$("name").value=store.get("name","");$("name").oninput=()=>{$("name").classList.remove("nudge");store.set("name",$("name").value)};
 $("copy").onclick=()=>navigator.clipboard.writeText(share).then(()=>say("Copied")).catch(()=>say(share));
 {let d="";
 for(let i=0;i<46;i++){const o=(i/45-.5)*2,edge=Math.abs(o),len=1-Math.random()*(.05+edge*.3)-(Math.random()<.3?Math.random()*.4:0),a0=2.1+Math.random()*.07,w=Math.random()*6;let p="";
@@ -634,20 +671,48 @@ g.addEventListener("animationiteration",()=>g.textContent=words[++n%words.length
 ["ツ",97,27,72,"side"],["き",87,36,58,"side wide"],["水",96,49,88,"side"],["ア",86,60,70,"side wide"],["る",97,72,64,"side"],["道",87,82,56,"side wide"]]
 .forEach(([c,x,y,z,k],i)=>{const e=document.createElement("span");e.textContent=c;e.className=k;e.style.cssText=`left:${x}%;top:${y}%;font-size:${z}px;--r:${i%2?6:-6}deg;animation-duration:${6+i%5*1.3}s;animation-delay:${-i*1.7}s`;$("edge").append(e)});
 const newCode=()=>Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ"[Math.random()*23|0]).join("");
-$("create").onclick=()=>enter(newCode(),true);
-$("join").onclick=()=>{const c=$("code").value.trim().toUpperCase();/^[A-Z]{4}$/.test(c)?enter(c,false):say("Room codes are four letters.")};
+const needName=()=>{const i=$("name");if(i.value.trim())return true;i.classList.remove("nudge");void i.offsetWidth;i.classList.add("nudge");i.focus();say("Add your name first, so friends know who they're racing.");return false};
+$("create").onclick=()=>{if(needName())enter(newCode(),true)};
+$("join").onclick=()=>{if(!needName())return;const c=$("code").value.trim().toUpperCase();/^[A-Z]{4}$/.test(c)?enter(c,false):say("Room codes are four letters.")};
 $("start").onclick=()=>room.host===pid?startRound():setVote(mine.vote===round+1?0:round+1);
 $("again").onclick=()=>{if(!code)return startSolo(mode);declined="";setVote(mine.vote===round+1?0:round+1)};
 document.querySelectorAll(".back").forEach(b=>b.onclick=leave);
 const THEMES={Matcha:150,Sakura:330,Indigo:220,Wisteria:270,Persimmon:24,Ocean:190};
-let look={h:150,mode:""};
+let look={h:150,mode:"",pick:null};
 try{Object.assign(look,JSON.parse(localStorage.getItem("look")))}catch(e){}
-function paint(){const root=document.documentElement;root.style.setProperty("--h",look.h);root.dataset.mode=look.mode;
- $("hue").value=look.h;$("mode").value=look.mode;
- for(const b of $("swatches").children)b.setAttribute("aria-pressed",+b.dataset.h===+look.h);
+const rgb=([h,s,l])=>{s/=100;l/=100;const f=n=>{const k=(n+h/30)%12;return l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]};
+const lum=c=>{const [r,g,b]=rgb(c).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const css=([h,s,l])=>`hsl(${h.toFixed(0)} ${s.toFixed(0)}% ${l.toFixed(1)}%)`,hex=c=>"#"+rgb(c).map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join("").toUpperCase();
+const night=matchMedia("(prefers-color-scheme:dark)");
+// Very pale or very dark picks become the page itself. Anything between becomes the ink, nudged only if it would be hard to see.
+function scheme([h,s,l]){let dark,bg,card,edge;
+ if(l>=82){dark=false;bg=[h,s,l];card=[h,s,l+(100-l)*.75];edge=[h,Math.min(s,60),26]}
+ else if(l<=18){dark=true;bg=[h,s,l];card=[h,s*.5,l+8];edge=[h,Math.min(s,70),74]}
+ else{const t=document.documentElement.dataset.theme;dark=look.mode?look.mode==="dark":t?t==="dark":night.matches;
+  bg=[h,Math.min(s,30),dark?8:93];card=[h,Math.min(s,24),dark?14:99];edge=[h,s,l]}
+ while(contrast(edge,dark?card:bg)<3.2&&edge[2]>0&&edge[2]<100)edge=[edge[0],edge[1],edge[2]+(dark?1:-1)];
+ const ink=[h,Math.min(s,30),dark?95:10],on=contrast(edge,[h,20,99])>=contrast(edge,[h,30,7])?[h,20,99]:[h,30,7];
+ return{dark,page:l>=82||l<=18,bg,card,edge,ink,on}}
+function paint(){const root=document.documentElement,p=look.pick;
+ root.style.setProperty("--h",p?p[0]:look.h);
+ const c=p&&scheme(p);
+ for(const k of ["bg","card","ink","edge","on"])c?root.style.setProperty("--"+k,css(c[k])):root.style.removeProperty("--"+k);
+ root.dataset.mode=c?(c.dark?"dark":"light"):look.mode;
+ $("mode").value=look.mode;$("mode").disabled=!!(c&&c.page);
+ const k=$("pad").firstChild;k.hidden=!p;
+ if(p){k.style.left=(p[1]?10+p[0]/330*90:5)+"%";k.style.top=(100-p[2])+"%";k.style.background=css(p);$("pad").setAttribute("aria-valuetext",hex(p));$("pad").setAttribute("aria-valuenow",Math.round(p[2]))}
+ $("chip").style.background=p?css(p):"var(--edge)";
+ $("padnote").textContent=!p?"Drag anywhere: white at the top, black at the bottom, grays on the left.":c.page?`${hex(p)} is now the page color, so brightness is set for you.`:`${hex(p)} is now your ink color.`;
+ for(const b of $("swatches").children)b.setAttribute("aria-pressed",!p&&+b.dataset.h===+look.h);
  try{localStorage.setItem("look",JSON.stringify(look))}catch(e){}}
-for(const [name,h] of Object.entries(THEMES)){const b=document.createElement("button");b.textContent=name;b.dataset.h=h;b.style.borderLeftColor=`hsl(${h} 55% 45%)`;b.onclick=()=>{look.h=h;paint()};$("swatches").append(b)}
-$("hue").oninput=e=>{look.h=+e.target.value;paint()};
+night.addEventListener("change",paint);new MutationObserver(paint).observe(document.documentElement,{attributeFilter:["data-theme"]});
+{const pad=$("pad"),at2=e=>{const r=pad.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)),l=Math.round(100-y*100);
+  look.pick=x<.1?[0,0,l]:[Math.round((x-.1)/.9*330),100,l];paint()};
+ pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);at2(e)};pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))at2(e)};
+ pad.onkeydown=e=>{const d={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,3],ArrowDown:[0,-3]}[e.key];if(!d)return;e.preventDefault();let [h,s,l]=look.pick||[look.h,100,45];
+  if(d[0]){if(!s&&d[0]>0){s=100;h=0}else if(s&&h+d[0]<0){s=0;h=0}else if(s)h=Math.min(330,h+d[0])}look.pick=[h,s,Math.min(100,Math.max(0,l+d[1]))];paint()}}
+for(const [name,h] of Object.entries(THEMES)){const b=document.createElement("button");b.textContent=name;b.dataset.h=h;b.style.borderLeftColor=`hsl(${h} 55% 45%)`;b.onclick=()=>{look.h=h;look.pick=null;paint()};$("swatches").append(b)}
 $("mode").onchange=e=>{look.mode=e.target.value;paint()};
 $("prefs").onclick=()=>show("settings");
 const heads=[...document.querySelectorAll(".fold>.row")];

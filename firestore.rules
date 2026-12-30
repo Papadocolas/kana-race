@@ -4,9 +4,10 @@ service cloud.firestore {
     match /rooms/{code} {
       function validRoom() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['round', 'deck', 'host'])
-          && d.keys().hasAll(['round', 'deck', 'host'])
+        return d.keys().hasOnly(['round', 'deck', 'host', 'set'])
+          && d.keys().hasAll(['round', 'deck', 'host', 'set'])
           && d.host is string
+          && d.set in ['h', 'k', 'j', 'm']
           && d.round is int
           && d.deck is string
           && d.deck.size() < 2000;
@@ -24,6 +25,13 @@ service cloud.firestore {
           && request.resource.data.host == resource.data.host
           && request.resource.data.round == resource.data.round + 1;
       }
+      // Only the host can choose the cards.
+      function hostPicksCards() {
+        return resource.data.host == request.auth.uid
+          && request.resource.data.host == resource.data.host
+          && request.resource.data.round == resource.data.round
+          && request.resource.data.deck == resource.data.deck;
+      }
       // If the host has left, another player can take over.
       function newHost() {
         return !exists(/databases/$(database)/documents/rooms/$(code)/players/$(resource.data.host))
@@ -31,19 +39,20 @@ service cloud.firestore {
           && request.resource.data.round == resource.data.round
           && request.resource.data.deck == resource.data.deck;
       }
-      allow update: if request.auth != null && validRoom() && (hostStarts() || newHost());
+      allow update: if request.auth != null && validRoom() && (hostStarts() || hostPicksCards() || newHost());
 
       match /players/{uid} {
         function validPlayer() {
           let d = request.resource.data;
-          return d.keys().hasOnly(['name', 'round', 'correct', 'time', 'done', 'vote', 'at'])
-            && d.keys().hasAll(['name', 'round', 'correct', 'time', 'done', 'vote', 'at'])
+          return d.keys().hasOnly(['name', 'round', 'correct', 'time', 'done', 'vote', 'pick', 'at'])
+            && d.keys().hasAll(['name', 'round', 'correct', 'time', 'done', 'vote', 'pick', 'at'])
             && d.name is string && d.name.size() <= 16
             && d.round is int
             && d.correct is int && d.correct >= 0 && d.correct <= 5
             && d.time is number && d.time >= 0 && d.time <= 60
             && d.done is bool
             && d.vote is int
+            && d.pick in ['', 'h', 'k', 'j', 'm']
             && d.at == request.time;
         }
         allow read: if request.auth != null;

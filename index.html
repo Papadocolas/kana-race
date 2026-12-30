@@ -18,6 +18,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Kana Race">
 <meta name="theme-color" content="#1f5a40">
+<script data-goatcounter="https://kanarace.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
 <meta name="claude:search" content="A speed quiz for hiragana, katakana and kanji. Players race through five cards, ten seconds each, picking one of four answers. Play a daily challenge with a leaderboard, race the computer or the clock, or join friends with a room code. Keeps match history and high scores. Styled like Japanese karuta cards with a brush-painted background, color schemes, and light or dark mode.">
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -315,9 +316,10 @@ button:disabled{opacity:.6;cursor:default}
 <section id="privacy" hidden>
 <div class="head"><i lang="ja">私</i><div><h1>Privacy</h1><p>The short version</p></div></div>
 <div class="panel notes">
-<p><b>No sign-up, ads or tracking.</b> You can play without giving an email address.</p>
+<p><b>No sign-up or ads.</b> You can play without giving an email address.</p>
 <p><b>Kept on your device:</b> your name, colors, high scores and match history. Clearing your browser data removes them.</p>
 <p><b>Sent online when you race friends or play the daily challenge:</b> the name you type, your scores and a random player ID. They're stored with Google Firebase. Fonts also come from Google, so Google receives your IP address, as with most websites.</p>
+<p><b>Visits are counted anonymously.</b> kanarace.app uses <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a> to count visits and which games get played, along with the site you came from, country, language, browser, system and screen width. It uses no cookies, and we only see totals, not who you are.</p>
 <p><b>The daily leaderboard is public.</b> Anyone can see the name on it, so use a nickname.</p>
 <p><b>Want a score removed?</b> <a href="https://github.com/Papadocolas/kana-race/issues">Ask here</a> with the name and date.</p>
 </div>
@@ -380,6 +382,8 @@ async function show(id){const t=++turn;$("msg").textContent="";
  if(id==="game"&&!calm.matches)await wait(520)}
 function enterAnim(id){const e=$(id);e.classList.add("enter");setTimeout(()=>e.classList.remove("enter"),850)}
 function deal(c){const e=$("tile");e.textContent=c;e.className="tile";void e.offsetWidth;e.className="tile deal"}
+// Anonymous visit counts on the live site only. Does nothing if the counter is missing or blocked.
+const tally=(path,title)=>{try{window.goatcounter?.count?.({path,title,event:true})}catch(e){}};
 let hush=0;
 const say=t=>{const m=$("msg");m.textContent="";void m.offsetWidth;m.textContent=t;clearTimeout(hush);if(!/^Connecting/.test(t))hush=setTimeout(()=>m.textContent="",6000)};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -560,7 +564,7 @@ const DECKS={h:["あ","Hiragana"],k:["ア","Katakana"],j:["字","Kanji"],m:["あ
 const MODES=[["practice","練","Practice"],["easy","易","Easy computer"],["medium","中","Medium computer"],["hard","難","Hard computer"],["par","時","Beat the clock"]];
 let solo="h",day=null;
 function today(){const d=new Date();return{n:String(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),date:d.toLocaleDateString("en-CA"),label:d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}}
-function startSolo(type){mode=type;code=null;let cards;solo=val("set");
+function startSolo(type){mode=type;code=null;type==="daily"?(myDaily(today().n)?tally("daily-practice","Practiced the daily cards"):tally("daily-start","Started the daily challenge")):tally("solo-"+(type||"practice"),"Played solo: "+(type||"practice"));let cards;solo=val("set");
  if(type==="daily"){day=today();rand=seeded([...day.date].reduce((h,c)=>h*31+c.charCodeAt(0)|0,0));cards=deck("m");rand=Math.random}
  else cards=deck();
  const b=BOTS[type];bot=b?cards.map(()=>({t:b[0]+Math.random()*(b[1]-b[0]),ok:Math.random()<b[2]})):null;
@@ -589,14 +593,14 @@ let dailyOff=null,dailyDay="",dailyRows=null,dailyUid="",dailyErr="";
 const myDaily=n=>{const s=store.get("daily2");return s&&s.day===n?s:null};
 const scores=n=>`daily/${n}/scores`;
 function finishDaily(correct,time,marks){let s=myDaily(day.n);const first=!s;
- if(first){s={day:day.n,date:day.date,name:myName(),correct,ms:Math.max(500,Math.round(time*1000)),marks,sent:false};store.set("daily2",s)}
+ if(first){tally("daily-finish","Finished the daily challenge");s={day:day.n,date:day.date,name:myName(),correct,ms:Math.max(2000,Math.round(time*1000)),marks,sent:false};store.set("daily2",s)}
  share=`Kana Race daily ${s.date}\n${s.marks}\n${s.correct}/5 in ${secs(s.ms/1000)}${window.claude?"":"\n"+location.href.split("#")[0]}`;
  $("copy").hidden=false;$("again").textContent="Practice these cards";
  reveal(first?{seal:correct===5?"満":"日",mood:correct===5?"win":"",title:correct===5?"Perfect!":"Challenge done!",sub:`${correct}/5 in ${secs(time)}. Adding you to the leaderboard…`,party:correct>=4}
   :{seal:"練",mood:"",title:"Practice run",sub:`${correct}/5 in ${secs(time)}. Your counted score is ${s.correct}/5 in ${secs(s.ms/1000)}.`});
  drawDaily();openBoard(day.n).then(async()=>{const p=$("banner").querySelector("p");if(!first||!p||at!=="end")return;
   const n=await myRank(day.n).catch(()=>0);p.textContent=n?`${correct}/5 in ${secs(time)}. You're number ${n} today.`:`${correct}/5 in ${secs(time)}. The leaderboard isn't reachable, so your score will be added next time you open it.`})}
-async function sendDaily(l,n){const s=myDaily(n);if(!s||s.sent)return;s.name=safeName(s.name);
+async function sendDaily(l,n){const s=myDaily(n);if(!s||s.sent)return;s.name=safeName(s.name);s.ms=Math.max(2000,s.ms);
  const r=l.doc(scores(n)+"/"+l.uid);if(!(await r.get()).exists)await r.set({name:s.name,correct:s.correct,ms:s.ms,points:s.correct*100000-s.ms});
  s.sent=true;store.set("daily2",s)}
 async function myRank(n){const s=myDaily(n);if(!s||!s.sent)return 0;return 1+await(await ranks()).above(scores(n),s.correct*100000-s.ms)}
@@ -650,7 +654,7 @@ function react(ok,late){const stamp=document.createElement("div");stamp.classNam
  setTimeout(()=>{$("fx").replaceChildren();$("tile").className="tile"},1200)}
 function track(n,got){$("track").replaceChildren(...Array.from({length:5},(_,k)=>el("i",k<got.length?(got[k]?"ok":"no"):k===n?"now":"")))}
 async function play(cards){
- const id=++run;playing=true;let correct=0,time=0;const got=[];if(code)save({round,correct:0,time:0,done:false,vote:0});
+ const id=++run;playing=true;if(code)tally("race-start","Raced friends");let correct=0,time=0;const got=[];if(code)save({round,correct:0,time:0,done:false,vote:0});
  const shown=show("game");
  if(at!=="game"){$("rival").textContent="";$("opts").replaceChildren();$("bar").style.width="100%";$("bar").className="bar";$("count").textContent="Get ready";$("tile").textContent="";track(-1,got)}
  await shown;if(id!==run)return;
@@ -688,6 +692,7 @@ async function enter(c,create){
   if(create){for(let i=0;snap.exists&&i<5;i++){c=newCode();ref=db.doc(`rooms/${c}`);snap=await ref.get()}
    if(snap.exists)return say("Couldn't find a free room code. Try again.");
    await ref.set({round:0,deck:"",host:db.uid,set:val("set")});snap=await ref.get()}
+  if(snap.exists)tally(create?"room-create":"room-join",create?"Created a room":"Joined a room");
   if(!snap.exists)return say("No room has that code. Check it and try again.");
   if(!snap.data().host||!snap.data().set)return say("That room has expired. Create a new one.");
   code=c;bot=null;room=snap.data();round=room.round;roundAt=Date.now();seen={};ready=settled=waitFor=0;$("players").replaceChildren();$("last").hidden=true;$("room").replaceChildren(...[...c].map((x,i)=>{const e=el("span","",x);e.style.setProperty("--i",i);return e}));show("lobby");beats={};known=null;declined="";asked=noHost=0;$("start").dataset.k="";

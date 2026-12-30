@@ -2,6 +2,22 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kana Race</title>
+<meta name="description" content="Race your friends to read hiragana, katakana and kanji. Free, no sign-up, with a new daily challenge every day.">
+<link rel="canonical" href="https://kanarace.app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kana Race">
+<meta property="og:description" content="Race your friends to read hiragana, katakana and kanji. Free, no sign-up, with a new daily challenge every day.">
+<meta property="og:url" content="https://kanarace.app/">
+<meta property="og:image" content="https://kanarace.app/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kana Race: two Japanese cards in front of a brush circle">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Kana Race">
+<meta name="theme-color" content="#1f5a40">
 <meta name="claude:search" content="A speed quiz for hiragana, katakana and kanji. Players race through five cards, ten seconds each, picking one of four answers. Play a daily challenge with a leaderboard, race the computer or the clock, or join friends with a room code. Keeps match history and high scores. Styled like Japanese karuta cards with a brush-painted background, color schemes, and light or dark mode.">
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -74,7 +90,8 @@ button,.pick label{transition:scale .25s var(--spring),background-color .2s,colo
 .decks :checked+i{scale:1.14}
 .modes{grid-template-columns:repeat(3,minmax(0,1fr))}
 .modes label:nth-of-type(1),.modes label:nth-of-type(5){grid-column:1/-1}
-#prefs{width:auto;margin:14px 0 0 -12px;padding:10px 12px;border-color:transparent;background:none;text-decoration:underline;text-underline-offset:4px}
+.foot{display:flex;gap:8px;margin:14px 0 0 -12px}
+#prefs,#toPrivacy{width:auto;margin:0;padding:10px 12px;border-color:transparent;background:none;text-decoration:underline;text-underline-offset:4px}
 #art{transition:opacity .5s}
 #edge{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 #edge span{position:absolute;margin:-.5em;font:600 1em/1 "Klee One",serif;color:var(--edge);opacity:.2;transition:opacity .6s;animation:float ease-in-out infinite alternate}
@@ -131,6 +148,7 @@ button:disabled{opacity:.6;cursor:default}
 .head p{margin:5px 0 0;color:var(--soft)}
 .panel{background:var(--card);border:2px solid var(--edge);border-radius:12px;padding:18px}
 .panel p{margin:0 0 4px}.panel small{color:var(--soft);font-size:15px}
+.notes p{margin:0 0 14px;font-size:16px;line-height:1.5}.notes p:last-child{margin:0}.notes a{color:inherit;font-weight:700}
 .two{grid-template-columns:1fr 1fr}
 .stands{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
 .stand{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px 10px 10px;background:var(--card);border:2px solid color-mix(in srgb,var(--edge) 35%,var(--card));border-radius:12px}
@@ -265,7 +283,7 @@ button:disabled{opacity:.6;cursor:default}
 <button id="join">Join</button></div>
 <button class="quiet" id="toMatches">Previous matches</button>
 </div></div></div>
-<button id="prefs">Settings</button>
+<div class="foot"><button id="prefs">Settings</button><button id="toPrivacy">Privacy</button></div>
 </section>
 <section id="daily-page" hidden>
 <div class="head"><i lang="ja">日</i><div><h1>Today's challenge</h1><p id="dday"></p></div></div>
@@ -292,6 +310,17 @@ button:disabled{opacity:.6;cursor:default}
 <p class="hint"><span id="chip"></span><span id="padnote"></span></p>
 <h2><label for="mode">Brightness</label></h2>
 <select id="mode"><option value="">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select>
+<button class="main back">Done</button>
+</section>
+<section id="privacy" hidden>
+<div class="head"><i lang="ja">私</i><div><h1>Privacy</h1><p>The short version</p></div></div>
+<div class="panel notes">
+<p><b>No sign-up, ads or tracking.</b> You can play without giving an email address.</p>
+<p><b>Kept on your device:</b> your name, colors, high scores and match history. Clearing your browser data removes them.</p>
+<p><b>Sent online when you race friends or play the daily challenge:</b> the name you type, your scores and a random player ID. They're stored with Google Firebase. Fonts also come from Google, so Google receives your IP address, as with most websites.</p>
+<p><b>The daily leaderboard is public.</b> Anyone can see the name on it, so use a nickname.</p>
+<p><b>Want a score removed?</b> <a href="https://github.com/Papadocolas/kana-race/issues">Ask here</a> with the name and date.</p>
+</div>
 <button class="main back">Done</button>
 </section>
 <section id="lobby" hidden>
@@ -345,7 +374,7 @@ async function show(id){const t=++turn;$("msg").textContent="";
   else if(id!==at){$(at).classList.add("exit");await wait(200)}
   if(t!==turn)return}
  $(at).classList.remove("exit","enter");
- for(const s of ["home","daily-page","records","settings","lobby","game","end"])$(s).hidden=s!==id;
+ for(const s of ["home","daily-page","records","settings","privacy","lobby","game","end"])$(s).hidden=s!==id;
  at=id;document.body.className=id==="home"?"home":"";scrollTo(0,0);enterAnim(id);
  if(id==="game"&&!calm.matches)await wait(520)}
 function enterAnim(id){const e=$(id);e.classList.add("enter");setTimeout(()=>e.classList.remove("enter"),850)}
@@ -714,7 +743,7 @@ night.addEventListener("change",paint);new MutationObserver(paint).observe(docum
   if(d[0]){if(!s&&d[0]>0){s=70;h=0}else if(s&&h+d[0]<0){s=0;h=0}else if(s)h=Math.min(330,h+d[0])}look.pick=[h,s,Math.min(100,Math.max(0,l+d[1]))];paint()}}
 for(const [name,h] of Object.entries(THEMES)){const b=document.createElement("button");b.textContent=name;b.dataset.h=h;b.style.borderLeftColor=`hsl(${h} 55% 45%)`;b.onclick=()=>{look.h=h;look.pick=null;paint()};$("swatches").append(b)}
 $("mode").onchange=e=>{look.mode=e.target.value;paint()};
-$("prefs").onclick=()=>show("settings");
+$("prefs").onclick=()=>show("settings");$("toPrivacy").onclick=()=>show("privacy");
 const heads=[...document.querySelectorAll(".fold>.row")];
 heads.forEach(h=>h.onclick=()=>{const open=h.getAttribute("aria-expanded")!=="true";
  heads.forEach(x=>{const on=x===h&&open;x.setAttribute("aria-expanded",on);x.nextElementSibling.inert=!on})});

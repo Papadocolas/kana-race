@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kana Race</title>
+<meta name="claude:search" content="A speed quiz for hiragana, katakana and kanji. Players race through five cards, ten seconds each, picking one of four answers. Play a daily challenge, race the computer or a par time, or join a room with a code. Styled like Japanese karuta cards, with a settings screen for color schemes and light or dark mode.">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--h:150;--bg:hsl(var(--h) 20% 92%);--card:hsl(var(--h) 40% 99%);--ink:hsl(var(--h) 30% 11%);--edge:hsl(var(--h) 45% 30%);--bad:#c8402f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-mode=light]){color-scheme:dark;--bg:hsl(var(--h) 27% 8%);--card:hsl(var(--h) 22% 14%);--ink:hsl(var(--h) 30% 95%);--edge:hsl(var(--h) 45% 60%);--bad:#ef6a57}}
+:root[data-theme=dark]:not([data-mode=light]),:root[data-mode=dark]{color-scheme:dark;--bg:hsl(var(--h) 27% 8%);--card:hsl(var(--h) 22% 14%);--ink:hsl(var(--h) 30% 95%);--edge:hsl(var(--h) 45% 60%);--bad:#ef6a57}
+.lede{font-size:20px;font-weight:700;line-height:1.35;margin:0}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--edge)}
+#swatches button{border-left-width:16px}
+#swatches [aria-pressed=true]{outline:3px solid var(--ink)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:20px}
+h1{margin:0 0 4px;font-size:30px}
+[hidden]{display:none!important}
+button,input,select{font:inherit;width:100%;box-sizing:border-box;margin-top:10px;padding:13px;border-radius:10px;border:2px solid var(--edge);background:var(--card);color:var(--ink)}
+button{font-weight:700;cursor:pointer;touch-action:manipulation}
+button.main{background:var(--edge);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--ink)}
+.tile{margin:12px auto;width:min(70vw,260px);aspect-ratio:3/4;background:var(--card);border:14px solid var(--edge);border-radius:14px;display:grid;place-items:center;font:600 min(36vw,140px) "Klee One",serif}
+.bar{height:8px;background:var(--edge);border-radius:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.grid button{min-height:64px}
+button.right{background:var(--edge);color:var(--bg)}
+button.wrong{border-color:var(--bad);color:var(--bad)}
+li{padding:6px 0}
+#msg{color:var(--bad);white-space:pre-line}
+#rival{min-height:1.5em;text-align:center}
+body{min-height:100dvh}
+body.home main{margin:0;max-width:384px;padding:clamp(28px,6vh,64px) 20px 32px max(20px,6vw);box-sizing:content-box}
+@media(max-width:480px){body.home main{max-width:none;box-sizing:border-box;padding-left:20px}}
+header{margin-bottom:32px}
+header h1{font:600 clamp(54px,17vw,76px)/1 "Klee One",serif;letter-spacing:-.02em;margin:0 0 20px;white-space:nowrap}
+header .lede{font-size:22px;line-height:1.4;max-width:17em;text-wrap:balance}
+header .rule{margin:10px 0 0;color:var(--soft)}
+:root{--soft:color-mix(in srgb,var(--ink) 72%,var(--bg));--spring:cubic-bezier(.3,1.5,.5,1);--glide:cubic-bezier(.2,.8,.2,1)}
+button,.pick label{transition:scale .25s var(--spring),background-color .2s,color .2s,border-color .2s}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;margin:0;padding:15px 18px}
+.row b{display:block;font-size:20px;line-height:1.25}
+.row small{display:block;margin-top:3px;font-size:15px;font-weight:400;line-height:1.35}
+.fold{margin-top:12px;border:2px solid var(--edge);border-radius:10px;background:var(--card);overflow:hidden}
+.fold>.row{border:0;border-radius:8px;background:none}
+.fold>.row:focus-visible{outline-offset:-5px}
+.fold>.row:active{scale:1}
+.fold small{color:var(--soft)}
+.fold>.row::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 0;border:solid var(--edge);border-width:0 3px 3px 0;rotate:45deg;transition:rotate .4s var(--spring),margin .3s}
+.fold>[aria-expanded=true]::after{rotate:225deg;margin-top:5px}
+.box{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s var(--glide)}
+.box>div{min-height:0;overflow:hidden;padding:0 16px;opacity:0;translate:0 -10px;transition:opacity .25s,translate .42s var(--glide)}
+.box>div::after{content:"";display:block;height:16px}
+[aria-expanded=true]+.box{grid-template-rows:1fr}
+[aria-expanded=true]+.box>div{opacity:1;translate:0 0}
+.joinrow{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px}
+.pick{border:0;margin:0;padding:0;min-width:0;display:grid;gap:8px}
+.pick legend{padding:0;margin-bottom:8px;font-size:15px;color:var(--soft)}
+.pick label{position:relative;box-sizing:border-box;min-height:48px;display:grid;place-items:center;text-align:center;padding:8px 6px;border:2px solid color-mix(in srgb,var(--edge) 40%,var(--card));border-radius:8px;background:var(--card);font-size:15px;line-height:1.25;cursor:pointer}
+.pick input{position:absolute;inset:0;margin:0;padding:0;opacity:0;cursor:pointer}
+.pick label:has(:checked){background:var(--edge);border-color:var(--edge);color:var(--bg);font-weight:700}
+.pick label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.pick label:active{scale:.95}
+.decks{grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0}
+.decks label{padding:10px 2px 9px;font-size:14px}
+.decks i{font:600 32px/1.2 "Klee One",serif;letter-spacing:-.08em;transition:scale .4s var(--spring)}
+.decks :checked+i{scale:1.14}
+.modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.modes label:nth-of-type(1),.modes label:nth-of-type(5){grid-column:1/-1}
+#prefs{width:auto;margin:14px 0 0 -12px;padding:10px 12px;border-color:transparent;background:none;text-decoration:underline;text-underline-offset:4px}
+#art{transition:opacity .5s}
+#edge{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#edge span{position:absolute;margin:-.5em;font:600 1em/1 "Klee One",serif;color:var(--edge);opacity:.2;transition:opacity .6s;animation:float ease-in-out infinite alternate}
+body.home #edge .side{opacity:0}
+@keyframes float{from{translate:0 12px;rotate:calc(var(--r)*-1)}to{translate:0 -14px;rotate:var(--r)}}
+@media(max-width:640px){#edge span{opacity:.13}#edge .wide{display:none}body.home #edge span:not(:first-child){opacity:0}}
+
+body:not(.home) #art{opacity:0}
+.enter>*{animation:rise .5s var(--glide) both}
+.enter>:nth-child(2){animation-delay:.05s}.enter>:nth-child(3){animation-delay:.1s}.enter>:nth-child(4){animation-delay:.15s}.enter>:nth-child(n+5){animation-delay:.2s}
+.exit{animation:sink .2s ease-in both;pointer-events:none}
+@keyframes rise{from{opacity:0;translate:0 26px}}
+@keyframes sink{to{opacity:0;translate:0 -18px}}
+#wipe{position:fixed;inset:-1px;z-index:9;display:grid;place-items:center;background:var(--edge);color:var(--bg);visibility:hidden;translate:0 100%}
+#wipe span{font:600 min(30vw,150px)/1 "Klee One",serif}
+#wipe.go{visibility:visible;animation:wipe 1.15s both}
+#wipe.go span{animation:shout 1.15s both}
+@keyframes wipe{0%{translate:0 100%;animation-timing-function:cubic-bezier(.2,.8,.2,1)}36%,62%{translate:0 0;animation-timing-function:cubic-bezier(.7,0,.8,.3)}100%{translate:0 -100%}}
+@keyframes shout{0%,18%{scale:.4;opacity:0;rotate:-12deg}40%{scale:1.12;opacity:1;rotate:3deg}52%,100%{scale:1;rotate:0deg}}
+.deal{animation:deal .38s var(--spring)}
+@keyframes deal{from{translate:0 -36px;rotate:-7deg;scale:.86;opacity:0}}
+#art{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#art svg{position:absolute;left:83%;top:54%;width:min(50vw,92vh);aspect-ratio:1;translate:-50% -50%;overflow:visible;fill:none;stroke:var(--edge);animation:drift 160s linear infinite}
+#art path{animation:brush 2.4s cubic-bezier(.45,.05,.3,1) .25s both}
+#art circle{fill:var(--edge);stroke:none;animation:splat .4s 2.1s both}
+#art span{position:absolute;left:83%;top:54%;translate:-50% -50%;font:600 min(18vw,32vh)/1 "Klee One",serif;color:var(--edge);animation:breathe 8s ease-in-out 1.6s infinite both}
+@media(max-width:640px){body.home #art{opacity:.3}#art svg,#art span{left:74%;top:90%}#art svg{width:105vw}#art span{font-size:36vw}}
+@keyframes brush{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:0}}
+@keyframes splat{from{opacity:0}}
+@keyframes drift{to{rotate:360deg}}
+@keyframes breathe{0%,100%{opacity:0;scale:.94}25%,75%{opacity:.8;scale:1}}
+#fx{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+.stamp,.bub{grid-area:1/1}
+.stamp{width:190px;height:190px;border-radius:50%;border:10px solid var(--edge);background:var(--card);display:grid;justify-items:center;align-content:center;line-height:1.2;box-shadow:0 12px 30px #0004;animation:boing 1.2s both}
+.stamp.no{border-color:var(--bad);color:var(--bad)}
+.stamp b{font-size:58px;line-height:1}
+.stamp span{font:600 28px "Klee One",serif}
+.bub{width:var(--s);height:var(--s);border-radius:50%;background:hsl(var(--c) 80% 62%);animation:fly .9s ease-out forwards}
+@keyframes boing{0%{scale:0;rotate:-30deg}25%{scale:1.2;rotate:10deg}40%{scale:.9;rotate:-5deg}55%,85%{scale:1;rotate:0deg;opacity:1}100%{scale:.6;opacity:0}}
+@keyframes fly{to{translate:var(--x) var(--y);scale:0}}
+.pop,button.right{animation:pop .55s}
+.shake,button.wrong{animation:shake .5s}
+@keyframes pop{30%{scale:1.12 .9}55%{scale:.92 1.08}75%{scale:1.04 .97}}
+@keyframes shake{20%,60%{translate:-12px}40%,80%{translate:12px}}
+button:active{scale:.95}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}.bub{display:none}}
+</style></head><body class="home"><div id="art" aria-hidden="true" lang="ja"></div>
+<div id="edge" aria-hidden="true" lang="ja"></div>
+<div id="fx" role="status"></div>
+<div id="wipe" aria-hidden="true" lang="ja"><span>始め</span></div>
+<main>
+<section id="home">
+<header><h1>Kana Race</h1>
+<p class="lede">Read the card. Grab the answer. Leave your friends behind.</p>
+<p class="rule">Most correct wins. Speed breaks ties.</p></header>
+<button class="main row" id="daily"><span><b>Today's challenge</b><small>Five mixed cards, the same for everyone</small></span></button>
+<fieldset class="pick decks"><legend>Choose your cards</legend>
+<label><input type="radio" name="set" value="h" checked><i lang="ja">あ</i>Hiragana</label>
+<label><input type="radio" name="set" value="k"><i lang="ja">ア</i>Katakana</label>
+<label><input type="radio" name="set" value="j"><i lang="ja">字</i>Kanji</label>
+<label><input type="radio" name="set" value="m"><i lang="ja">あ字</i>Mixed</label>
+</fieldset>
+<div class="fold">
+<button class="row" aria-expanded="false" aria-controls="soloBox"><span><b>Play solo</b><small>Practice, or race the computer</small></span></button>
+<div class="box" id="soloBox" inert><div>
+<fieldset class="pick modes"><legend>Race against</legend>
+<label><input type="radio" name="vs" value="" checked>No one, just practice</label>
+<label><input type="radio" name="vs" value="easy">Easy</label>
+<label><input type="radio" name="vs" value="medium">Medium</label>
+<label><input type="radio" name="vs" value="hard">Hard</label>
+<label><input type="radio" name="vs" value="par">The clock: 4 right in 15 seconds</label>
+</fieldset>
+<button class="main" id="solo">Start</button>
+</div></div></div>
+<div class="fold" id="race">
+<button class="row" aria-expanded="false" aria-controls="raceBox"><span><b>Race friends</b><small>Share a room code</small></span></button>
+<div class="box" id="raceBox" inert><div>
+<input id="name" placeholder="Your name" maxlength="16" aria-label="Your name">
+<button class="main" id="create">Create a room</button>
+<div class="joinrow"><input id="code" placeholder="Room code" maxlength="4" autocapitalize="characters" aria-label="Room code">
+<button id="join">Join</button></div>
+</div></div></div>
+<button id="prefs">Settings</button>
+</section>
+<section id="settings" hidden>
+<h1>Settings</h1>
+<p>Color scheme</p>
+<div class="grid" id="swatches"></div>
+<p><label for="hue">Or mix your own color</label></p>
+<input type="range" id="hue" min="0" max="359">
+<p><label for="mode">Brightness</label></p>
+<select id="mode"><option value="">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select>
+<button class="main back">Done</button>
+</section>
+<section id="lobby" hidden>
+<h1>Room <span id="room"></span></h1>
+<p>Friends enter this code. Anyone can start the round.</p>
+<ul id="players"></ul>
+<button class="main" id="start">Start round</button>
+<button class="back">Leave</button>
+</section>
+<section id="game" hidden>
+<p id="count"></p><div class="bar" id="bar"></div>
+<div class="tile" id="tile" lang="ja"></div>
+<div class="grid" id="opts"></div>
+<p id="rival" role="status"></p>
+</section>
+<section id="end" hidden>
+<h1>Results</h1><p id="verdict" class="lede"></p><ol id="board"></ol>
+<button id="copy" hidden>Copy my score</button>
+<button class="main" id="again">Play again</button>
+<button class="back">Home</button>
+</section>
+<p id="msg" role="status"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const R="a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n".split(" ");
+const zip=c=>[...c].map((x,i)=>[x,R[i]]);
+const SETS={
+h:zip("あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"),
+k:zip("アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン"),
+j:"一:one,二:two,三:three,十:ten,百:hundred,日:sun / day,月:moon / month,火:fire,水:water,木:tree,金:gold / money,土:earth / soil,人:person,口:mouth,目:eye,手:hand,足:foot / leg,山:mountain,川:river,田:rice field,大:big,小:small,中:middle,上:up,下:down,男:man,女:woman,子:child,車:car,雨:rain,天:heaven / sky,花:flower,魚:fish,犬:dog,本:book,学:study,先:previous / ahead,生:life / birth,食:eat,見:see".split(",").map(s=>s.split(":"))};
+let rand=Math.random,mode="",bot=null,dailyDate="",share="";
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rand()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const val=n=>document.querySelector(`[name=${n}]:checked`).value;
+function deck(s=val("set")){return Array.from({length:5},()=>s).map(x=>x==="m"?mix(["h","k","j"])[0]:x).reduce((d,key)=>{
+ const pool=mix(SETS[key]).filter(c=>!d.some(q=>q.c===c[0]));const [c,a]=pool[0];
+ d.push({c,a,o:mix([a,...pool.slice(1,4).map(p=>p[1])])});return d},[])}
+const calm=matchMedia("(prefers-reduced-motion:reduce)"),wait=ms=>new Promise(r=>setTimeout(r,ms));
+let at="home",turn=0;
+async function show(id){const t=++turn;$("msg").textContent="";
+ if(!calm.matches){
+  if(id==="game"){$("wipe").className="go";setTimeout(()=>$("wipe").className="",1200);await wait(480)}
+  else if(id!==at){$(at).classList.add("exit");await wait(200)}
+  if(t!==turn)return}
+ $(at).classList.remove("exit","enter");
+ for(const s of ["home","settings","lobby","game","end"])$(s).hidden=s!==id;
+ at=id;document.body.className=id==="home"?"home":"";scrollTo(0,0);enterAnim(id);
+ if(id==="game"&&!calm.matches)await wait(520)}
+function enterAnim(id){const e=$(id);e.classList.add("enter");setTimeout(()=>e.classList.remove("enter"),850)}
+function deal(c){const e=$("tile");e.textContent=c;e.className="tile";void e.offsetWidth;e.className="tile deal"}
+const say=t=>$("msg").textContent=t;
+const pid=Math.random().toString(36).slice(2,10);
+let db=null,code=null,round=0,players=[],unsubs=[],run=0,playing=false;
+const ready=(window.claude?claude.use("db"):Promise.resolve(null)).then(d=>db=d).catch(()=>null);
+const line=p=>`${p.name}: ${p.done?`${p.correct}/5 in ${p.time.toFixed(1)}s`:"playing…"}`;
+function list(el,rows){el.replaceChildren(...rows.map(t=>{const li=document.createElement("li");li.textContent=t;return li}))}
+function board(){list($("players"),players.map(p=>p.name));
+ if(code)list($("board"),players.filter(p=>p.round===round).sort(rank).map(line))}
+const save=extra=>db.doc(`rooms/${code}/players/${pid}`).set({name:$("name").value.trim()||"Player",round,correct:0,time:0,done:false,...extra}).catch(()=>say("Couldn't save. Ask the owner for Contributor access."));
+
+const BOTS={easy:[4,6,.65],medium:[2.5,4,.8],hard:[1.3,2.3,.95]};
+const rank=(a,b)=>b.done-a.done||b.correct-a.correct||a.time-b.time;
+const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
+function startSolo(type){mode=type;code=null;let cards;
+ if(type==="daily"){dailyDate=new Date().toLocaleDateString("en-CA");rand=seeded([...dailyDate].reduce((h,c)=>h*31+c.charCodeAt(0)|0,0));cards=deck("m");rand=Math.random}
+ else cards=deck();
+ const b=BOTS[type];bot=b?cards.map(()=>({t:b[0]+Math.random()*(b[1]-b[0]),ok:Math.random()<b[2]})):null;
+ play(cards)}
+function finish(correct,time,marks){
+ const me={name:"You",correct,time,done:true};let rows=[me],v="";
+ if(mode==="daily"){let saved=null;try{saved=JSON.parse(localStorage.getItem("daily"))}catch(e){}
+  if(saved&&saved.d===dailyDate)v="Practice run. Your first score today still counts.";
+  else{saved={d:dailyDate,text:`Kana Race daily ${dailyDate}\n${marks}\n${correct}/5 in ${time.toFixed(1)}s${window.claude?"":"\n"+location.href.split("#")[0]}`};
+   try{localStorage.setItem("daily",JSON.stringify(saved))}catch(e){}}
+  share=saved.text;$("copy").hidden=false}
+ else if(bot){const c={name:"Computer",correct:bot.filter(x=>x.ok).length,time:bot.reduce((s,x)=>s+x.t,0),done:true};rows=[me,c].sort(rank);v=rows[0]===me?"You win!":"The computer wins."}
+ else if(mode==="par")v=correct>=4&&time<=15?"You beat the par!":"Par is 4 or more right within 15s. Try again.";
+ $("verdict").textContent=v;list($("board"),rows.map(line))}
+function react(ok,late){const stamp=document.createElement("div");stamp.className="stamp"+(ok?"":" no");
+ stamp.innerHTML=`<b>${ok?"○":"✕"}</b><span lang="ja">${ok?"正解！":late?"時間切れ":"残念"}</span><small>${ok?"Correct!":late?"Time's up":"Not quite"}</small>`;
+ const bubbles=Array.from({length:ok?22:0},(_,i)=>{const b=document.createElement("i"),a=i/22*6.283,d=120+Math.random()*110;b.className="bub";b.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--s:${10+Math.random()*22}px;--c:${Math.random()*360}`;return b});
+ $("fx").replaceChildren(...bubbles,stamp);$("tile").className="tile "+(ok?"pop":"shake");
+ setTimeout(()=>{$("fx").replaceChildren();$("tile").className="tile"},1200)}
+async function play(cards){
+ const id=++run;playing=true;let correct=0,time=0,marks="";const shown=show("game");
+ if(at!=="game"){$("rival").textContent="";$("opts").replaceChildren();$("bar").style.width="100%";$("count").textContent="Get ready";$("tile").textContent=""}
+ await shown;if(id!==run)return;
+ for(let n=3;n;n--){deal(n);await new Promise(r=>setTimeout(r,800));if(id!==run)return}
+ if(code)save();
+ for(let i=0;i<cards.length;i++){
+  const q=cards[i];$("count").textContent=`Card ${i+1} of 5`;deal(q.c);
+  await new Promise(next=>{
+   const t0=performance.now();let over=false;
+   const buttons=q.o.map(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>pick(o,b);return b});
+   $("opts").replaceChildren(...buttons);
+   $("rival").textContent="";const rt=bot&&setTimeout(()=>$("rival").textContent="The computer has answered.",bot[i].t*1000);
+   const timer=setTimeout(()=>pick(null),10000);
+   (function tick(){if(over||id!==run)return;$("bar").style.width=Math.max(0,100-(performance.now()-t0)/100)+"%";requestAnimationFrame(tick)})();
+   function pick(o,b){if(over||id!==run)return;over=true;clearTimeout(timer);clearTimeout(rt);marks+=o===q.a?"🟩":"🟥";if(bot)$("rival").textContent=`Computer: ${bot[i].ok?"right":"wrong"} in ${bot[i].t.toFixed(1)}s`;
+    time+=Math.min(10,(performance.now()-t0)/1000);
+    if(o===q.a)correct++;else if(b)b.className="wrong";
+    buttons.find(x=>x.textContent===q.a).className="right";
+    react(o===q.a,o===null);
+    setTimeout(next,1300)}
+  });
+  if(id!==run)return;
+ }
+ playing=false;show("end");$("verdict").textContent="";$("copy").hidden=true;
+ if(code){await save({correct,time,done:true});board()}
+ else finish(correct,time,marks);
+}
+function leave(){run++;playing=false;unsubs.forEach(u=>u());unsubs=[];code=null;players=[];show("home")}
+async function enter(c,create){
+ say("Connecting…");await ready;
+ if(!db)return say("Online rooms need the published page and a signed-in account. Solo practice still works.");
+ try{
+  const ref=db.doc(`rooms/${c}`);
+  if(create)await ref.set({round:0,deck:""});
+  const snap=await ref.get();
+  if(!snap.exists)return say("No room has that code. Check it and try again.");
+  code=c;bot=null;round=snap.data().round;$("room").textContent=c;show("lobby");await save({round:-1});
+  const lost=()=>say("Lost connection to the room. Leave and rejoin.");
+  unsubs=[db.collection(`rooms/${c}/players`).onSnapshot(s=>{players=s.docs.map(d=>d.data());board()},lost),
+   ref.onSnapshot(s=>{const d=s.exists&&s.data();if(d&&d.round>round&&!playing){round=d.round;play(JSON.parse(d.deck))}},lost)];
+ }catch(e){say("Couldn't open the room. You may need Contributor access.")}
+}
+$("solo").onclick=()=>startSolo(val("vs"));
+$("daily").onclick=()=>startSolo("daily");
+$("copy").onclick=()=>navigator.clipboard.writeText(share).then(()=>say("Copied")).catch(()=>say(share));
+if(!window.claude)$("race").hidden=true;
+{let d="";
+for(let i=0;i<46;i++){const o=(i/45-.5)*2,edge=Math.abs(o),len=1-Math.random()*(.05+edge*.3)-(Math.random()<.3?Math.random()*.4:0),a0=2.1+Math.random()*.07,w=Math.random()*6;let p="";
+ for(let k=0;k<=60;k++){const t=k/60,a=a0+t*5.85,r=205+o*(30-19*t)+Math.sin(t*9+w)*.9+t*9;p+=(k?"L":"M")+(250+Math.cos(a)*r).toFixed(1)+" "+(250+Math.sin(a)*r*.97).toFixed(1)}
+ d+=`<path d="${p}" pathLength="1" stroke-width="${(1+Math.random()*1.9).toFixed(1)}" stroke-opacity="${(.5+Math.random()*.4).toFixed(2)}" stroke-dasharray="${len.toFixed(3)} 2" style="--l:${len.toFixed(3)}"/>`}
+$("art").innerHTML=`<svg viewBox="0 0 500 500">${d}<circle cx="96" cy="452" r="5"/><circle cx="78" cy="438" r="2.5"/><circle cx="112" cy="474" r="3"/></svg><span>道</span>`;
+const g=$("art").lastChild,words=[..."道心風花月山書"];let n=0;
+g.addEventListener("animationiteration",()=>g.textContent=words[++n%words.length])}
+// [character, x%, y%, size, where]: "side" hides on the home page, "wide" hides on phones
+[["あ",91,7,76,""],["ネ",76,13,44,"wide"],["風",62,6,58,"wide"],["む",33,96,60,""],["花",48,92,46,"wide"],["キ",62,96,66,""],["ゆ",95,95,84,""],["サ",8,95,56,""],
+["の",3,31,92,"side"],["山",13,20,54,"side wide"],["ク",14,45,64,"side wide"],["心",4,58,70,"side"],["ほ",13,72,82,"side wide"],["ラ",3,81,58,"side"],["月",22,86,48,"side wide"],
+["ツ",97,27,72,"side"],["き",87,36,58,"side wide"],["水",96,49,88,"side"],["ア",86,60,70,"side wide"],["る",97,72,64,"side"],["道",87,82,56,"side wide"]]
+.forEach(([c,x,y,z,k],i)=>{const e=document.createElement("span");e.textContent=c;e.className=k;e.style.cssText=`left:${x}%;top:${y}%;font-size:${z}px;--r:${i%2?6:-6}deg;animation-duration:${6+i%5*1.3}s;animation-delay:${-i*1.7}s`;$("edge").append(e)});
+$("create").onclick=()=>enter(Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ"[Math.random()*23|0]).join(""),true);
+$("join").onclick=()=>enter($("code").value.trim().toUpperCase()||"-",false);
+$("start").onclick=()=>db.doc(`rooms/${code}`).set({round:round+1,deck:JSON.stringify(deck())}).catch(()=>say("Couldn't start. You may need Contributor access."));
+$("again").onclick=()=>code?show("lobby"):startSolo(mode);
+document.querySelectorAll(".back").forEach(b=>b.onclick=leave);
+const THEMES={Matcha:150,Sakura:330,Indigo:220,Wisteria:270,Persimmon:24,Ocean:190};
+let look={h:150,mode:""};
+try{Object.assign(look,JSON.parse(localStorage.getItem("look")))}catch(e){}
+function paint(){const root=document.documentElement;root.style.setProperty("--h",look.h);root.dataset.mode=look.mode;
+ $("hue").value=look.h;$("mode").value=look.mode;
+ for(const b of $("swatches").children)b.setAttribute("aria-pressed",+b.dataset.h===+look.h);
+ try{localStorage.setItem("look",JSON.stringify(look))}catch(e){}}
+for(const [name,h] of Object.entries(THEMES)){const b=document.createElement("button");b.textContent=name;b.dataset.h=h;b.style.borderLeftColor=`hsl(${h} 55% 45%)`;b.onclick=()=>{look.h=h;paint()};$("swatches").append(b)}
+$("hue").oninput=e=>{look.h=+e.target.value;paint()};
+$("mode").onchange=e=>{look.mode=e.target.value;paint()};
+$("prefs").onclick=()=>show("settings");
+const heads=[...document.querySelectorAll(".fold>.row")];
+heads.forEach(h=>h.onclick=()=>{const open=h.getAttribute("aria-expanded")!=="true";
+ heads.forEach(x=>{const on=x===h&&open;x.setAttribute("aria-expanded",on);x.nextElementSibling.inert=!on})});
+paint();enterAnim("home");
+</script></body></html>

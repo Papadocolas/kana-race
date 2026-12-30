@@ -226,8 +226,8 @@ async function firebaseDb(){
  const f=F.getFirestore(app),wrap=d=>({exists:d.exists(),data:()=>d.data()});
  return{doc:p=>{const r=F.doc(f,p);return{get:()=>F.getDoc(r).then(wrap),set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),onSnapshot:(ok,no)=>F.onSnapshot(r,d=>ok(wrap(d)),no)}},
   collection:p=>({onSnapshot:(ok,no)=>F.onSnapshot(F.collection(f,p),q=>ok({docs:q.docs.map(wrap)}),no)})}}
-let link=null;
-const connect=()=>link||(link=(window.claude?claude.use("db"):firebaseDb()).then(d=>db=d).catch(e=>{console.error(e);link=null;return null}));
+let link=null,why="";
+const connect=()=>link||(link=(window.claude?claude.use("db"):firebaseDb()).then(d=>db=d).catch(e=>{console.error(e);link=null;why=e.code||e.message||"unknown";return null}));
 if(window.claude)connect();
 const line=p=>`${p.name}: ${p.done?`${p.correct}/5 in ${p.time.toFixed(1)}s`:"playing…"}`;
 function list(el,rows){el.replaceChildren(...rows.map(t=>{const li=document.createElement("li");li.textContent=t;return li}))}
@@ -289,7 +289,7 @@ async function play(cards){
 function leave(){if(code&&db)Promise.resolve(db.doc(`rooms/${code}/players/${pid}`).delete()).catch(()=>{});run++;playing=false;unsubs.forEach(u=>u());unsubs=[];code=null;players=[];show("home")}
 async function enter(c,create){
  say("Connecting…");await connect();
- if(!db)return say(window.claude?"Online rooms need a signed-in account. Solo games still work.":"Couldn't reach the online rooms. Check your connection and try again. Solo games still work.");
+ if(!db)return say(window.claude?"Online rooms need a signed-in account. Solo games still work.":(/admin-restricted|operation-not-allowed|configuration-not-found/.test(why)?"Friend racing isn't switched on yet: anonymous sign-in is off in Firebase.":"Couldn't reach the online rooms. Check your connection and try again. Solo games still work.")+`\n(${why})`);
  try{
   let ref=db.doc(`rooms/${c}`),snap=await ref.get();
   if(create){for(let i=0;snap.exists&&i<5;i++){c=newCode();ref=db.doc(`rooms/${c}`);snap=await ref.get()}

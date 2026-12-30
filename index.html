@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kana Race</title>
-<meta name="claude:search" content="A speed quiz for hiragana, katakana and kanji. Players race through five cards, ten seconds each, picking one of four answers. Play a daily challenge, race the computer or a par time, or join a room with a code. Styled like Japanese karuta cards, with a settings screen for color schemes and light or dark mode.">
+<meta name="claude:search" content="A speed quiz for hiragana, katakana and kanji. Players race through five cards, ten seconds each, picking one of four answers. Play a daily challenge with a leaderboard, race the computer or the clock, or join friends with a room code. Keeps match history and high scores. Styled like Japanese karuta cards with a brush-painted background, color schemes, and light or dark mode.">
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--h:150;--bg:hsl(var(--h) 20% 92%);--card:hsl(var(--h) 40% 99%);--ink:hsl(var(--h) 30% 11%);--edge:hsl(var(--h) 45% 30%);--bad:#c8402f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -77,7 +77,7 @@ body.home #edge .side{opacity:0}
 @media(max-width:640px){#edge span{opacity:.13}#edge .wide{display:none}body.home #edge span:not(:first-child){opacity:0}}
 
 body:not(.home) #art{opacity:0}
-.enter>*{animation:rise .5s var(--glide) both}
+.enter>:not(#msg){animation:rise .5s var(--glide) both}
 .enter>:nth-child(2){animation-delay:.05s}.enter>:nth-child(3){animation-delay:.1s}.enter>:nth-child(4){animation-delay:.15s}.enter>:nth-child(n+5){animation-delay:.2s}
 .exit{animation:sink .2s ease-in both;pointer-events:none}
 @keyframes rise{from{opacity:0;translate:0 26px}}
@@ -114,17 +114,99 @@ body:not(.home) #art{opacity:0}
 @keyframes pop{30%{scale:1.12 .9}55%{scale:.92 1.08}75%{scale:1.04 .97}}
 @keyframes shake{20%,60%{translate:-12px}40%,80%{translate:12px}}
 button:active{scale:.95}
-@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}.bub{display:none}}
+h2{font:600 22px/1.2 "Klee One",serif;margin:28px 0 10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.quiet{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:4px;padding:10px;margin-top:6px}
+button:disabled{opacity:.6;cursor:default}
+.head{display:flex;gap:16px;align-items:center;margin:8px 0 22px}
+.head>i{flex:none;width:58px;height:74px;box-sizing:border-box;display:grid;place-items:center;background:var(--card);border:6px solid var(--edge);border-radius:9px;font:600 32px/1 "Klee One",serif;rotate:-5deg}
+.enter .head>i{animation:deal .6s .15s var(--spring) both}
+.head h1{font:600 32px/1.1 "Klee One",serif;margin:0}
+.head p{margin:5px 0 0;color:var(--soft)}
+.panel{background:var(--card);border:2px solid var(--edge);border-radius:12px;padding:18px}
+.panel p{margin:0 0 4px}.panel small{color:var(--soft);font-size:15px}
+.two{grid-template-columns:1fr 1fr}
+.stands{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.stand{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px 10px 10px;background:var(--card);border:2px solid color-mix(in srgb,var(--edge) 35%,var(--card));border-radius:12px}
+.stand.me{border-color:var(--edge);box-shadow:inset 0 0 0 1px var(--edge)}
+.stand.seat{grid-template-columns:auto minmax(0,1fr) auto}
+.place{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:16px;font-weight:700;color:var(--soft)}
+.p1 .place{background:#e2b23c;color:#2b1f00}.p2 .place{background:#c3cad0;color:#1d2226}.p3 .place{background:#d29a6a;color:#2b1503}
+.ava{width:36px;height:46px;box-sizing:border-box;display:grid;place-items:center;border-radius:6px;background:hsl(var(--a) 42% 36%);color:#fff;font:600 21px/1 "Klee One",serif}
+.who b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.who em{font-style:normal;font-size:13px;font-weight:700;padding:1px 7px;margin-left:7px;border-radius:9px;background:var(--edge);color:var(--bg);white-space:nowrap}
+.who small{font-size:14px;color:var(--soft)}
+.pips{display:flex;gap:4px;margin-top:6px}
+.pips i{width:16px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,var(--card))}
+.pips .on{background:var(--edge)}
+.join .pips .on,.bump .pips .on{animation:grow .35s calc(.25s + var(--k)*.08s) var(--spring) both}
+.res{text-align:right;line-height:1.15;white-space:nowrap}
+.res b{display:block;font:600 26px/1 "Klee One",serif}
+.res small{font-size:15px;color:var(--soft)}
+.dots{display:flex;gap:4px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--edge);animation:hop .9s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.seat.open{border-style:dashed;background:none}
+.seat.open .ava{background:none;border:2px dashed var(--edge);color:var(--edge)}
+.join{animation:join .5s calc(var(--i,0)*.07s) var(--glide) both}
+.bump{animation:pop .5s}
+.empty{text-align:center;color:var(--soft);margin:6px 0 16px;padding:0 10px}.empty:empty{display:none}
+#room{display:flex;justify-content:center;gap:10px;border:0;background:none;padding:6px 0;margin:0}
+#room span{width:64px;height:82px;box-sizing:border-box;display:grid;place-items:center;background:var(--card);border:6px solid var(--edge);border-radius:10px;font-size:38px;font-weight:700;animation:deal .5s calc(.25s + var(--i)*.09s) var(--spring) both}
+.track{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px;font-size:18px}
+#track{display:flex;gap:7px}
+#track i{width:15px;height:20px;box-sizing:border-box;border:2px solid var(--edge);border-radius:4px;transition:background-color .2s}
+#track .now{animation:hop 1s ease-in-out infinite}
+#track .ok{background:var(--edge);animation:pop .5s}
+#track .no{background:var(--bad);border-color:var(--bad);animation:shake .5s}
+.bar{transition:background-color .3s}.bar.hot{background:var(--bad);animation:hot .5s ease-in-out infinite alternate}
+#opts button:not(.right):not(.wrong){animation:join .3s calc(var(--i)*.04s) var(--glide) both}
+#rival:not(:empty){width:max-content;max-width:100%;box-sizing:border-box;margin:16px auto 0;padding:7px 16px;border-radius:20px;background:var(--card);border:2px solid var(--edge);font-size:15px;font-weight:700;animation:join .35s var(--spring)}
+.banner{text-align:center;margin:14px 0 24px;min-height:236px}
+.banner h1{font:600 clamp(38px,11vw,50px)/1.08 "Klee One",serif;margin:18px 0 8px;overflow-wrap:anywhere;animation:join .5s .32s var(--spring) both}
+.banner p{margin:0 auto;max-width:19em;font-size:18px;line-height:1.4;color:var(--soft);animation:join .5s .45s both}
+.banner p.new{width:max-content;margin-top:12px;padding:5px 16px;border-radius:20px;background:#e2b23c;color:#2b1f00;font-size:16px;font-weight:700;animation:join .5s .8s var(--spring) both}
+.seal{position:relative;width:128px;height:128px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:var(--edge);color:var(--bg);font:600 68px/1 "Klee One",serif;rotate:-8deg;animation:slam .6s cubic-bezier(.3,1.3,.5,1) both}
+.seal::after{content:"";position:absolute;inset:0;border-radius:50%;border:5px solid var(--edge);animation:ring .8s .22s ease-out both}
+.win .seal{background:#e2b23c;color:#2b1f00}.win .seal::after{border-color:#e2b23c}
+.loss .seal{background:var(--bad);color:#fff;rotate:11deg;animation:slam .6s both,droop 1.1s .75s ease-in-out both}.loss .seal::after{border-color:var(--bad)}
+.wait .seal{animation:slam .5s both,breath 1.6s .6s ease-in-out infinite alternate}
+#party{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+#party span{position:absolute;top:-60px;left:var(--x);font:600 var(--z)/1 "Klee One",serif;color:hsl(var(--c) 70% 48%);animation:rain var(--t) var(--d) cubic-bezier(.3,.2,.7,1) both}
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+.tally div{text-align:center;padding:12px 4px;border-radius:12px;background:var(--card);border:2px solid var(--edge)}
+.tally b{display:block;font:600 36px/1 "Klee One",serif}.tally small{font-size:15px;color:var(--soft)}
+.match{background:var(--card);border:2px solid color-mix(in srgb,var(--edge) 35%,var(--card));border-radius:12px;padding:14px;margin-bottom:10px}
+.match header{display:flex;gap:12px;align-items:center;margin:0 0 10px;text-align:left}
+.match header i{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--edge);color:var(--bg);font:600 24px/1 "Klee One",serif;rotate:-8deg}
+.match.win header i{background:#e2b23c;color:#2b1f00}.match.loss header i{background:var(--bad);color:#fff}
+.match header b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.match header small{font-size:14px;color:var(--soft)}
+.match div.ln{display:grid;grid-template-columns:minmax(0,1fr) auto 58px;gap:10px;padding:5px 0 0 56px;font-size:16px}
+.ln span:last-child{text-align:right;color:var(--soft)}
+#recbox .decks{margin:16px 0}
+#msg:not(:empty){position:fixed;z-index:8;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:380px;margin:0 auto;padding:13px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;text-align:center;animation:toast .4s var(--spring)}
+.nudge{animation:shake .45s;border-color:var(--bad)}
+@keyframes join{from{opacity:0;translate:0 18px;scale:.96}}
+@keyframes grow{from{scale:0 1}}
+@keyframes hop{50%{translate:0 -4px}}
+@keyframes hot{to{opacity:.55}}
+@keyframes slam{0%{scale:3;opacity:0}55%{scale:.88;opacity:1}100%{scale:1}}
+@keyframes ring{from{scale:1;opacity:.9}to{scale:2.1;opacity:0}}
+@keyframes droop{30%{rotate:-6deg}60%{rotate:16deg}100%{rotate:11deg;translate:0 5px}}
+@keyframes breath{to{scale:1.07}}
+@keyframes rain{0%{rotate:0deg;opacity:0}8%,80%{opacity:1}100%{translate:var(--w) 112vh;rotate:var(--q);opacity:0}}
+@keyframes toast{from{translate:0 80px;opacity:0}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}.bub,#party,.seal::after{display:none}}
 </style></head><body class="home"><div id="art" aria-hidden="true" lang="ja"></div>
 <div id="edge" aria-hidden="true" lang="ja"></div>
 <div id="fx" role="status"></div>
+<div id="party" aria-hidden="true" lang="ja"></div>
 <div id="wipe" aria-hidden="true" lang="ja"><span>始め</span></div>
 <main>
 <section id="home">
 <header><h1>Kana Race</h1>
 <p class="lede">Read the card. Grab the answer. Leave your friends behind.</p>
 <p class="rule">Most correct wins. Speed breaks ties.</p></header>
-<button class="main row" id="daily"><span><b>Today's challenge</b><small>Five mixed cards, the same for everyone</small></span></button>
+<button class="main row" id="daily"><span><b>Today's challenge</b><small>One try a day. Climb the leaderboard.</small></span></button>
 <fieldset class="pick decks"><legend>Choose your cards</legend>
 <label><input type="radio" name="set" value="h" checked><i lang="ja">あ</i>Hiragana</label>
 <label><input type="radio" name="set" value="k"><i lang="ja">ア</i>Katakana</label>
@@ -142,6 +224,7 @@ button:active{scale:.95}
 <label><input type="radio" name="vs" value="par">The clock: 4 right in 15 seconds</label>
 </fieldset>
 <button class="main" id="solo">Start</button>
+<button class="quiet" id="toSolo">High scores</button>
 </div></div></div>
 <div class="fold" id="race">
 <button class="row" aria-expanded="false" aria-controls="raceBox"><span><b>Race friends</b><small>Share a room code</small></span></button>
@@ -150,36 +233,57 @@ button:active{scale:.95}
 <button class="main" id="create">Create a room</button>
 <div class="joinrow"><input id="code" placeholder="Room code" maxlength="4" autocapitalize="characters" aria-label="Room code">
 <button id="join">Join</button></div>
+<button class="quiet" id="toMatches">Previous matches</button>
 </div></div></div>
 <button id="prefs">Settings</button>
 </section>
+<section id="daily-page" hidden>
+<div class="head"><i lang="ja">日</i><div><h1>Today's challenge</h1><p id="dday"></p></div></div>
+<div class="panel" id="dcard"></div>
+<h2>Leaderboard</h2>
+<ol class="stands" id="dboard"></ol>
+<p class="empty" id="dnote"></p>
+<button class="back">Home</button>
+</section>
+<section id="records" hidden>
+<div class="head"><i lang="ja">記</i><div><h1>Records</h1><p>Saved on this device</p></div></div>
+<fieldset class="pick two"><legend class="sr">Show</legend>
+<label><input type="radio" name="rec" value="matches" checked>Friend matches</label>
+<label><input type="radio" name="rec" value="solo">Solo high scores</label></fieldset>
+<div id="recbox"></div>
+<button class="back">Home</button>
+</section>
 <section id="settings" hidden>
-<h1>Settings</h1>
-<p>Color scheme</p>
+<div class="head"><i lang="ja">色</i><div><h1>Settings</h1><p>Make it yours</p></div></div>
+<h2>Color scheme</h2>
 <div class="grid" id="swatches"></div>
-<p><label for="hue">Or mix your own color</label></p>
+<h2><label for="hue">Mix your own</label></h2>
 <input type="range" id="hue" min="0" max="359">
-<p><label for="mode">Brightness</label></p>
+<h2><label for="mode">Brightness</label></h2>
 <select id="mode"><option value="">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select>
 <button class="main back">Done</button>
 </section>
 <section id="lobby" hidden>
-<h1>Room <span id="room"></span></h1>
-<p>Friends enter this code. Anyone can start the round.</p>
-<ul id="players"></ul>
+<div class="head"><i lang="ja">競</i><div><h1>Race room</h1><p>Friends join with this code</p></div></div>
+<button id="room" aria-label="Copy room code"></button>
+<h2>Players</h2>
+<ul class="stands" id="players"></ul>
+<div id="last" hidden><h2>Last round</h2><ol class="stands" id="lastBoard"></ol></div>
 <button class="main" id="start">Start round</button>
 <button class="back">Leave</button>
 </section>
 <section id="game" hidden>
-<p id="count"></p><div class="bar" id="bar"></div>
+<div class="track"><b id="count"></b><span id="track"></span></div><div class="bar" id="bar"></div>
 <div class="tile" id="tile" lang="ja"></div>
 <div class="grid" id="opts"></div>
 <p id="rival" role="status"></p>
 </section>
 <section id="end" hidden>
-<h1>Results</h1><p id="verdict" class="lede"></p><ol id="board"></ol>
-<button id="copy" hidden>Copy my score</button>
+<div class="banner" id="banner" role="status"></div>
+<ol class="stands" id="board"></ol>
 <button class="main" id="again">Play again</button>
+<button id="copy" hidden>Copy my score</button>
+<button id="toLobby" hidden>Back to room</button>
 <button class="back">Home</button>
 </section>
 <p id="msg" role="status"></p>
@@ -192,7 +296,7 @@ const SETS={
 h:zip("あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"),
 k:zip("アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン"),
 j:"一:one,二:two,三:three,十:ten,百:hundred,日:sun / day,月:moon / month,火:fire,水:water,木:tree,金:gold / money,土:earth / soil,人:person,口:mouth,目:eye,手:hand,足:foot / leg,山:mountain,川:river,田:rice field,大:big,小:small,中:middle,上:up,下:down,男:man,女:woman,子:child,車:car,雨:rain,天:heaven / sky,花:flower,魚:fish,犬:dog,本:book,学:study,先:previous / ahead,生:life / birth,食:eat,見:see".split(",").map(s=>s.split(":"))};
-let rand=Math.random,mode="",bot=null,dailyDate="",share="";
+let rand=Math.random,mode="",bot=null,share="";
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rand()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const val=n=>document.querySelector(`[name=${n}]:checked`).value;
 function deck(s=val("set")){return Array.from({length:5},()=>s).map(x=>x==="m"?mix(["h","k","j"])[0]:x).reduce((d,key)=>{
@@ -206,75 +310,215 @@ async function show(id){const t=++turn;$("msg").textContent="";
   else if(id!==at){$(at).classList.add("exit");await wait(200)}
   if(t!==turn)return}
  $(at).classList.remove("exit","enter");
- for(const s of ["home","settings","lobby","game","end"])$(s).hidden=s!==id;
+ for(const s of ["home","daily-page","records","settings","lobby","game","end"])$(s).hidden=s!==id;
  at=id;document.body.className=id==="home"?"home":"";scrollTo(0,0);enterAnim(id);
  if(id==="game"&&!calm.matches)await wait(520)}
 function enterAnim(id){const e=$(id);e.classList.add("enter");setTimeout(()=>e.classList.remove("enter"),850)}
 function deal(c){const e=$("tile");e.textContent=c;e.className="tile";void e.offsetWidth;e.className="tile deal"}
-const say=t=>$("msg").textContent=t;
+let hush=0;
+const say=t=>{const m=$("msg");m.textContent="";void m.offsetWidth;m.textContent=t;clearTimeout(hush);if(!/^Connecting/.test(t))hush=setTimeout(()=>m.textContent="",6000)};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids);return e};
+const secs=t=>t.toFixed(1)+"s",cards=n=>n===1?"1 card":n+" cards";
+const myName=()=>($("name").value.trim()||"Player").slice(0,16);
 let pid=Math.random().toString(36).slice(2,10);
 let db=null,code=null,round=0,players=[],unsubs=[],run=0,playing=false;
 // Inside Claude the page uses Claude's database. Anywhere else it uses Firebase, loaded only when someone opens a room.
 const FIREBASE={apiKey:"AIzaSyAu9hfIC99c2dainBV3OZRSXbMsRixU7q4",authDomain:"kana-race.firebaseapp.com",projectId:"kana-race",storageBucket:"kana-race.firebasestorage.app",messagingSenderId:"830988329006",appId:"1:830988329006:web:239694b56feb89abcb3fbf"};
 const HELP=window.claude?"You may need Contributor access.":"Check your connection and try again.";
-async function firebaseDb(){
+async function firebaseDb(app,keep){
  const at="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
  const [A,U,F]=await Promise.all([import(at+"app.js"),import(at+"auth.js"),import(at+"firestore.js")]);
- const app=A.getApps()[0]||A.initializeApp(FIREBASE),auth=U.getAuth(app);
- await U.setPersistence(auth,U.browserSessionPersistence);
- pid=(await U.signInAnonymously(auth)).user.uid;
- const f=F.getFirestore(app),wrap=d=>({exists:d.exists(),data:()=>d.data()});
- return{doc:p=>{const r=F.doc(f,p);return{get:()=>F.getDoc(r).then(wrap),set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),onSnapshot:(ok,no)=>F.onSnapshot(r,d=>ok(wrap(d)),no)}},
-  collection:p=>({onSnapshot:(ok,no)=>F.onSnapshot(F.collection(f,p),q=>ok({docs:q.docs.map(wrap)}),no)})}}
-let link=null,why="";
-const connect=()=>link||(link=(window.claude?claude.use("db"):firebaseDb()).then(d=>db=d).catch(e=>{console.error(e);link=null;why=e.code||e.message||"unknown";return null}));
+ const a=A.getApps().find(x=>x.name===app)||A.initializeApp(FIREBASE,app),auth=U.getAuth(a);
+ await U.setPersistence(auth,U[keep]);
+ const uid=(await U.signInAnonymously(auth)).user.uid;
+ const f=F.getFirestore(a),wrap=d=>({id:d.id,exists:d.exists(),data:()=>d.data()}),all=q=>({docs:q.docs.map(wrap)});
+ return{uid,
+  doc:p=>{const r=F.doc(f,p);return{get:()=>F.getDoc(r).then(wrap),set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),onSnapshot:(ok,no)=>F.onSnapshot(r,d=>ok(wrap(d)),no)}},
+  collection:p=>({onSnapshot:(ok,no)=>F.onSnapshot(F.collection(f,p),q=>ok(all(q)),no),get:()=>F.getDocsFromServer(F.collection(f,p)).then(all)}),
+  top:(p,n,ok,no)=>F.onSnapshot(F.query(F.collection(f,p),F.orderBy("points","desc"),F.limit(n)),q=>ok(all(q)),no),
+  above:(p,n)=>F.getCountFromServer(F.query(F.collection(f,p),F.where("points",">",n))).then(c=>c.data().count)}}
+async function claudeDb(){const d=await claude.use("db");if(!d)return null;
+ let uid=store.get("uid");if(!uid)store.set("uid",uid=Math.random().toString(36).slice(2,12));
+ return{uid:pid+uid,doc:p=>d.doc(p),collection:p=>d.collection(p),top:(p,n,ok,no)=>d.collection(p).orderBy("points","desc").limit(n).onSnapshot(ok,no),above:async()=>0}}
+let link=null,why="",ranksLink=null;
+// Rooms use one sign-in per tab, so two tabs can race. The leaderboard uses one per browser, so a day has one score.
+const connect=()=>link||(link=(window.claude?claudeDb():firebaseDb("rooms","browserSessionPersistence")).then(d=>{if(d)pid=d.uid;return db=d}).catch(e=>{console.error(e);link=null;why=e.code||e.message||"unknown";return null}));
+const ranks=()=>ranksLink||(ranksLink=(window.claude?claudeDb().then(d=>d&&{...d,uid:store.get("uid")}):firebaseDb("daily","browserLocalPersistence")).catch(e=>{ranksLink=null;throw e}));
 if(window.claude)connect();
-const line=p=>`${p.name}: ${p.done?`${p.correct}/5 in ${p.time.toFixed(1)}s`:"playing…"}`;
-function list(el,rows){el.replaceChildren(...rows.map(t=>{const li=document.createElement("li");li.textContent=t;return li}))}
-function board(){list($("players"),players.map(p=>p.name));
- if(code)list($("board"),players.filter(p=>p.round===round).sort(rank).map(line))}
-const save=extra=>db.doc(`rooms/${code}/players/${pid}`).set({name:$("name").value.trim()||"Player",round,correct:0,time:0,done:false,...extra}).catch(()=>say("Couldn't save your score. "+HELP));
+// ---- drawing players and scores ----
+const KANA=[..."あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"];
+function avatar(name){let h=7;for(const c of name)h=h*31+c.codePointAt(0)>>>0;const e=el("i","ava",KANA[h%46]);e.lang="ja";e.style.setProperty("--a",h%360);return e}
+const pips=n=>{const e=el("span","pips");for(let k=0;k<5;k++){const i=el("i",k<n?"on":"");i.style.setProperty("--k",k);e.append(i)}return e};
+const dots=()=>el("span","dots",el("i"),el("i"),el("i"));
+function who(p,...more){const b=el("b","",p.name);if(p.me&&p.name!=="You")b.append(el("em","","You"));return el("span","who",b,...more)}
+function stand(p,i){const n=p.place||i+1,over=p.done||p.out;
+ return el("li",`stand ${p.done?"p"+n:""} ${p.me?"me":""}`,el("span","place",p.done?n:"–"),avatar(p.name),
+  over?who(p,p.out?el("small","","Didn't finish"):pips(p.correct)):who(p,el("small","","Still racing")),
+  p.done?el("span","res",el("b","",p.correct+"/5"),el("small","",secs(p.time))):p.out?"":dots())}
+function seat(p){if(p.open){const a=el("i","ava","?");return el("li","stand seat open",a,el("span","who",el("b","","Open seat"),el("small","","Waiting for a friend to join")),dots())}
+ return el("li","stand seat "+(p.me?"me":""),avatar(p.name),who(p,el("small","",p.busy?"Still racing":"Ready")),p.busy?dots():"")}
+// Redraws a list, animating only what is new, changed or moved.
+function render(box,items,make){const was={};for(const c of box.children)was[c.dataset.k]={top:c.offsetTop,sig:c.dataset.s,e:c};
+ box.replaceChildren(...items.map((it,i)=>{const sig=i+JSON.stringify(it),w=was[it.id];if(w&&w.sig===sig)return w.e;
+  const e=make(it,i);e.dataset.k=it.id;e.dataset.s=sig;e.classList.add(w?"bump":"join");e.style.setProperty("--i",Math.min(i,8));setTimeout(()=>e.classList.remove("join","bump"),1500);return e}));
+ if(!calm.matches)for(const c of box.children){const w=was[c.dataset.k];if(w&&w.top!==c.offsetTop)c.animate([{translate:`0 ${w.top-c.offsetTop}px`},{translate:"0 0"}],{duration:480,easing:"cubic-bezier(.2,.8,.2,1)"})}}
+function party(){if(calm.matches)return;$("party").replaceChildren(...Array.from({length:44},()=>{const e=el("span","",KANA[Math.random()*46|0]),r=(a,b)=>a+Math.random()*(b-a);
+  e.style.cssText=`--x:${r(0,96)}%;--z:${r(20,46)}px;--c:${r(0,360)|0};--t:${r(1.8,3.4)}s;--d:${r(.2,1)}s;--w:${r(-70,70)}px;--q:${r(-400,400)}deg`;return e}));setTimeout(()=>$("party").replaceChildren(),4600)}
+function reveal(o){const b=$("banner"),seal=el("div","seal",o.seal);seal.lang="ja";b.className="banner "+o.mood;
+ b.replaceChildren(seal,el("h1","",o.title),el("p","",o.sub||""));if(o.fresh)b.append(el("p","new",o.fresh));if(o.party)party()}
+function clearEnd(){$("banner").replaceChildren();$("board").replaceChildren();$("copy").hidden=true;$("toLobby").hidden=!code;
+ $("again").disabled=false;$("again").textContent=code?"Rematch":"Play again"}
+
+// ---- a round between friends ----
+let room=null,roundAt=0,ready=0,settled=0,waitFor=0,seen={};
+const lastFinish=75000; // longest a round can take, with room to spare
+const who2=p=>`rooms/${code}/players${p?"/"+p:""}`;
+function gotPlayers(q){players=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?-1:1);
+ for(const p of players)if(p.round===round&&!(seen[p.id]?.done&&!p.done))seen[p.id]=p;board()}
+function roster(){const late=Date.now()-roundAt>lastFinish;return Object.values(seen).map(p=>({id:p.id,name:p.name,me:p.id===pid,correct:p.correct,time:p.time,done:p.done,
+  out:!p.done&&p.id!==pid&&(late||!players.some(x=>x.id===p.id))})).sort(rank)}
+const gap=(a,b)=>a.correct!==b.correct?cards(a.correct-b.correct):secs(Math.max(.1,b.time-a.time));
+function outcome(rows){const me=rows.find(p=>p.me),top=rows[0],next=rows.find(p=>p!==me);
+ if(!next)return{res:"solo",mood:"",seal:"走",title:"Round done",sub:"Nobody else raced this round."};
+ if(next.done&&me.correct===next.correct&&secs(me.time)===secs(next.time)&&(me===top||next===top))return{res:"draw",mood:"",seal:"分",title:"It's a draw!",sub:"Same score, same time. Settle it with a rematch."};
+ if(me===top)return{res:"win",mood:"win",seal:"勝",title:"You win!",party:true,sub:next.done?`You beat ${next.name} by ${gap(me,next)}.`:`${next.name} didn't finish.`};
+ return{res:"loss",mood:"loss",seal:"負",title:`${top.name} wins`,sub:`You were ${gap(top,me)} behind. Ask for a rematch!`}}
+function settle(rows,quiet){settled=round;if(!rows.some(p=>p.me&&p.done))return;const o=outcome(rows);
+ if(!quiet&&at==="end")reveal(o);
+ if(rows.length>1){const h=store.get("matches",[]);h.unshift({t:Date.now(),res:o.res,rows:rows.map(({name,me,correct,time,done})=>({name,me,correct,time,done}))});store.set("matches",h.slice(0,60))}}
+function board(){if(!code)return;
+ const rows=roster(),busy=rows.filter(p=>!p.done&&!p.out),names=busy.map(p=>p.me?"you":p.name).join(" and ");
+ render($("players"),[...players.map(p=>({id:p.id,name:p.name,me:p.id===pid,busy:busy.some(b=>b.id===p.id)})),...(players.length<2?[{id:"open",open:true}]:[])],seat);
+ for(const [b,t] of [["start","Start round"],["again","Rematch"]]){$(b).disabled=busy.length>0;$(b).textContent=busy.length?`Waiting for ${names}`:t}
+ if(round&&ready===round){render($("board"),rows,stand);
+  if(busy.length){if(waitFor!==round){waitFor=round;reveal({seal:"待",mood:"wait",title:"You're in!",sub:""})}
+   const p=$("banner").querySelector("p");if(p)p.textContent=`Waiting for ${names} to finish. Results appear here.`}
+  else if(settled!==round)settle(rows)}
+ $("last").hidden=!(round&&settled===round&&rows.length);if(!$("last").hidden)render($("lastBoard"),rows,stand)}
+// Backs up the live updates: while anyone is still racing, ask for the latest scores every few seconds.
+setInterval(()=>{if(!code||!db||playing||!roster().some(p=>!p.done)||Date.now()-roundAt>lastFinish+9000)return;const c=code;
+ db.collection(who2()).get().then(q=>{if(c===code)gotPlayers(q)}).catch(board)},3000); // also notices when someone has left
+function tryStart(){if(!code||playing||!room||room.round<=round)return;
+ if(ready===round&&round&&settled!==round)settle(roster(),true);
+ let d;try{d=JSON.parse(room.deck)}catch(e){return}
+ round=room.round;roundAt=Date.now();seen={};play(d)}
+const startRound=()=>db.doc(`rooms/${code}`).set({round:Math.max(round,room?room.round:0)+1,deck:JSON.stringify(deck())}).catch(()=>{if(!playing)say("Couldn't start the round. "+HELP)});
+const save=extra=>db.doc(`rooms/${code}/players/${pid}`).set({name:myName(),round,correct:0,time:0,done:false,...extra}).catch(()=>say("Couldn't save your score. "+HELP));
 
 const BOTS={easy:[4,6,.65],medium:[2.5,4,.8],hard:[1.3,2.3,.95]};
 const rank=(a,b)=>b.done-a.done||b.correct-a.correct||a.time-b.time;
 const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
-function startSolo(type){mode=type;code=null;let cards;
- if(type==="daily"){dailyDate=new Date().toLocaleDateString("en-CA");rand=seeded([...dailyDate].reduce((h,c)=>h*31+c.charCodeAt(0)|0,0));cards=deck("m");rand=Math.random}
+const DECKS={h:["あ","Hiragana"],k:["ア","Katakana"],j:["字","Kanji"],m:["あ字","Mixed"]};
+const MODES=[["practice","練","Practice"],["easy","易","Easy computer"],["medium","中","Medium computer"],["hard","難","Hard computer"],["par","時","Beat the clock"]];
+let solo="h",day=null;
+function today(){const d=new Date();return{n:String(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),date:d.toLocaleDateString("en-CA"),label:d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}}
+function startSolo(type){mode=type;code=null;let cards;solo=val("set");
+ if(type==="daily"){day=today();rand=seeded([...day.date].reduce((h,c)=>h*31+c.charCodeAt(0)|0,0));cards=deck("m");rand=Math.random}
  else cards=deck();
  const b=BOTS[type];bot=b?cards.map(()=>({t:b[0]+Math.random()*(b[1]-b[0]),ok:Math.random()<b[2]})):null;
  play(cards)}
+function keepBest(won,correct,time){const all=store.get("solo",{}),k=(mode||"practice")+"|"+solo,r=all[k]||{plays:0,wins:0};
+ const better=!r.best||correct>r.best.correct||(correct===r.best.correct&&time<r.best.time),had=!!r.best;
+ r.plays++;if(won)r.wins++;if(better)r.best={correct,time};all[k]=r;store.set("solo",all);return better&&had?"New high score!":""}
 function finish(correct,time,marks){
- const me={name:"You",correct,time,done:true};let rows=[me],v="";
- if(mode==="daily"){let saved=null;try{saved=JSON.parse(localStorage.getItem("daily"))}catch(e){}
-  if(saved&&saved.d===dailyDate)v="Practice run. Your first score today still counts.";
-  else{saved={d:dailyDate,text:`Kana Race daily ${dailyDate}\n${marks}\n${correct}/5 in ${time.toFixed(1)}s${window.claude?"":"\n"+location.href.split("#")[0]}`};
-   try{localStorage.setItem("daily",JSON.stringify(saved))}catch(e){}}
-  share=saved.text;$("copy").hidden=false}
- else if(bot){const c={name:"Computer",correct:bot.filter(x=>x.ok).length,time:bot.reduce((s,x)=>s+x.t,0),done:true};rows=[me,c].sort(rank);v=rows[0]===me?"You win!":"The computer wins."}
- else if(mode==="par")v=correct>=4&&time<=15?"You beat the par!":"Par is 4 or more right within 15s. Try again.";
- $("verdict").textContent=v;list($("board"),rows.map(line))}
+ const me={id:"me",name:"You",me:true,correct,time,done:true};
+ if(mode==="daily")return finishDaily(correct,time,marks);
+ if(bot){const c={id:"cpu",name:"Computer",correct:bot.filter(x=>x.ok).length,time:bot.reduce((s,x)=>s+x.t,0),done:true},rows=[me,c].sort(rank),o=outcome(rows);
+  o.title=o.title.replace("Computer","The computer");o.sub=o.sub.replace("Computer","the computer");
+  if(o.res==="loss")o.sub=`You were ${gap(c,me)} behind. Try again!`;
+  o.fresh=keepBest(o.res==="win",correct,time);render($("board"),rows,stand);return reveal(o)}
+ render($("board"),[me],stand);
+ if(mode==="par"){const won=correct>=4&&time<=15,fresh=keepBest(won,correct,time);
+  return reveal(won?{seal:"勝",mood:"win",title:"You beat the clock!",sub:`${secs(15-time)} to spare.`,party:true,fresh}
+   :{seal:"惜",mood:"loss",title:"So close!",sub:correct<4?`You need 4 right. You got ${correct}.`:`${secs(time-15)} over the 15 seconds.`,fresh})}
+ const fresh=keepBest(false,correct,time);
+ reveal(correct===5?{seal:"満",mood:"win",title:"Perfect!",sub:`All five in ${secs(time)}.`,party:true,fresh}
+  :correct>2?{seal:"良",mood:"",title:"Nice run!",sub:`${correct} right in ${secs(time)}.`,fresh}:{seal:"練",mood:"",title:"Keep at it",sub:"Every round makes the next one easier.",fresh})}
+
+// ---- daily challenge and leaderboard ----
+let dailyOff=null,dailyDay="",dailyRows=null,dailyUid="",dailyErr="";
+const myDaily=n=>{const s=store.get("daily2");return s&&s.day===n?s:null};
+const scores=n=>`daily/${n}/scores`;
+function finishDaily(correct,time,marks){let s=myDaily(day.n);const first=!s;
+ if(first){s={day:day.n,date:day.date,name:myName(),correct,ms:Math.max(500,Math.round(time*1000)),marks,sent:false};store.set("daily2",s)}
+ share=`Kana Race daily ${s.date}\n${s.marks}\n${s.correct}/5 in ${secs(s.ms/1000)}${window.claude?"":"\n"+location.href.split("#")[0]}`;
+ $("copy").hidden=false;$("again").textContent="Practice these cards";
+ reveal(first?{seal:correct===5?"満":"日",mood:correct===5?"win":"",title:correct===5?"Perfect!":"Challenge done!",sub:`${correct}/5 in ${secs(time)}. Adding you to the leaderboard…`,party:correct>=4}
+  :{seal:"練",mood:"",title:"Practice run",sub:`${correct}/5 in ${secs(time)}. Your counted score is ${s.correct}/5 in ${secs(s.ms/1000)}.`});
+ drawDaily();openBoard(day.n).then(async()=>{const p=$("banner").querySelector("p");if(!first||!p||at!=="end")return;
+  const n=await myRank(day.n).catch(()=>0);p.textContent=n?`${correct}/5 in ${secs(time)}. You're number ${n} today.`:`${correct}/5 in ${secs(time)}. The leaderboard isn't reachable, so your score will be added next time you open it.`})}
+async function sendDaily(l,n){const s=myDaily(n);if(!s||s.sent)return;
+ const r=l.doc(scores(n)+"/"+l.uid);if(!(await r.get()).exists)await r.set({name:s.name,correct:s.correct,ms:s.ms,points:s.correct*100000-s.ms});
+ s.sent=true;store.set("daily2",s)}
+async function myRank(n){const s=myDaily(n);if(!s||!s.sent)return 0;return 1+await(await ranks()).above(scores(n),s.correct*100000-s.ms)}
+function closeBoard(){if(dailyOff)dailyOff();dailyOff=null;dailyDay="";dailyRows=null;dailyErr=""}
+async function openBoard(n){dailyErr="";
+ try{const l=await ranks();if(!l)throw Error("signed out");dailyUid=l.uid;
+  let bad=null;await sendDaily(l,n).catch(e=>{bad=e;console.error(e)});
+  if(dailyDay!==n){closeBoard();dailyDay=n;dailyOff=l.top(scores(n),25,async q=>{dailyRows=q.docs.map(d=>({id:d.id,...d.data()}));drawDaily();
+    if(myDaily(n)?.sent&&!dailyRows.some(r=>r.id===dailyUid)&&dailyRows.length>=25){const k=await myRank(n).catch(()=>0),s=myDaily(n);if(k&&dailyRows){dailyRows.push({id:dailyUid,name:s.name,correct:s.correct,ms:s.ms,place:k});drawDaily()}}},
+   e=>{console.error(e);dailyErr="x";closeBoard();dailyErr="x";drawDaily()})}
+  if(bad)say("Couldn't add your score yet. It'll be sent next time you open the leaderboard.")
+ }catch(e){console.error(e);dailyErr="x";drawDaily()}}
+function drawDaily(){const n=(at==="end"||at==="game")&&day?day.n:today().n,s=myDaily(n);
+ let rows=(dailyRows||[]).map(r=>({id:r.id,name:r.name,me:r.id===dailyUid,correct:r.correct,time:r.ms/1000,done:true,place:r.place}));
+ if(!dailyRows&&s)rows=[{id:dailyUid||"me",name:s.name,me:true,correct:s.correct,time:s.ms/1000,done:true}];
+ if(at==="end"&&mode==="daily")render($("board"),rows,stand);
+ if(at!=="daily-page"&&at!=="home")return;
+ render($("dboard"),dailyRows?rows:[],stand);
+ $("dnote").textContent=dailyErr?"The leaderboard can't be reached right now. You can still play, and your score will be added later.":!dailyRows?"Loading today's scores…":rows.length?"":"No scores yet today. Set the first one!"}
+function dailyCard(){const t=today(),s=myDaily(t.n),left=864e5-(Date.now()-new Date().setHours(0,0,0,0)),b=$("dcard");$("dday").textContent=t.label;
+ const go=el("button","main",s?"Practice today's cards":"Start today's challenge");go.id="dgo";
+ if(s){b.replaceChildren(el("ol","stands",stand({name:s.name,me:true,correct:s.correct,time:s.ms/1000,done:true},8)),el("small","",`You've played today. New cards in ${left/36e5|0}h ${left/6e4%60|0}m.`),go);b.querySelector(".place").textContent="✓"}
+ else{const i=el("input");i.id="dname";i.placeholder="Your name";i.maxLength=16;i.setAttribute("aria-label","Your name on the leaderboard");i.value=$("name").value;i.oninput=()=>{$("name").value=i.value;store.set("name",i.value)};
+  b.replaceChildren(el("p","lede","Five cards. One try."),el("small","","Everyone gets the same cards today, and only your first run counts."),i,go)}
+ go.onclick=()=>{const i=$("dname");if(i&&!i.value.trim()){i.classList.remove("nudge");void i.offsetWidth;i.classList.add("nudge");i.focus();return say("Add a name for the leaderboard first.")}startSolo("daily")}}
+function showDaily(){dailyCard();$("dboard").replaceChildren();$("dnote").textContent="Loading today's scores…";show("daily-page").then(()=>{drawDaily();openBoard(today().n)})}
+
+// ---- records ----
+const ago=t=>new Date(t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+function drawRecords(){const box=$("recbox"),kids=[];
+ if(val("rec")==="matches"){const h=store.get("matches",[]),n=r=>h.filter(m=>m.res===r).length;
+  const tally=el("div","tally",...[["win","Won"],["loss","Lost"],["draw","Drawn"]].map(([r,t])=>el("div","",el("b","",String(n(r))),el("small","",t))));
+  kids.push(tally);
+  if(!h.length)kids.push(el("p","empty","No matches yet. Race a friend and the result will show up here."));
+  for(const m of h){const others=m.rows.filter(r=>!r.me).map(r=>r.name).join(" and "),i=el("i","",{win:"勝",loss:"負"}[m.res]||"分");i.lang="ja";
+   kids.push(el("article","match "+m.res,el("header","",i,el("div","",el("b","",{win:"Beat ",loss:"Lost to "}[m.res]?({win:"Beat ",loss:"Lost to "}[m.res]+(m.res==="loss"?m.rows[0].name:others)):"Drew with "+others),el("small","",ago(m.t)))),
+    ...m.rows.map(r=>el("div","ln",el("span","",r.me?r.name+" (you)":r.name),el("b","",r.done?r.correct+"/5":"–"),el("span","",r.done?secs(r.time):"left")))))}
+ }else{const all=store.get("solo",{}),d=box.dataset.d||val("set"),f=el("fieldset","pick decks");box.dataset.d=d;
+  for(const [k,[g,t]] of Object.entries(DECKS)){const r=el("input");r.type="radio";r.name="rset";r.value=k;r.checked=k===d;r.onchange=()=>{box.dataset.d=k;drawRecords();box.querySelector(":checked").focus()};const i=el("i","",g);i.lang="ja";f.append(el("label","",r,i,t))}
+  const list=el("ol","stands");MODES.forEach(([m,g,t])=>{const r=all[m+"|"+d],i=el("i","ava",g);i.lang="ja";i.style.setProperty("--a","var(--h)");
+   const note=!r?"Not played yet":`${r.plays} ${r.plays===1?"game":"games"}`+(m==="practice"?"":`, ${r.wins} won`);
+   list.append(el("li","stand seat "+(r?"":"open"),i,el("span","who",el("b","",t),el("small","",note),...(r?[pips(r.best.correct)]:[])),r?el("span","res",el("b","",r.best.correct+"/5"),el("small","",secs(r.best.time))):""))});
+  kids.push(f,list)}
+ kids.forEach((k,i)=>{k.classList.add("join");k.style.setProperty("--i",Math.min(i,8))});
+ box.replaceChildren(...kids)}
+function showRecords(tab){document.querySelector(`[name=rec][value=${tab}]`).checked=true;delete $("recbox").dataset.d;drawRecords();show("records")}
 function react(ok,late){const stamp=document.createElement("div");stamp.className="stamp"+(ok?"":" no");
  stamp.innerHTML=`<b>${ok?"○":"✕"}</b><span lang="ja">${ok?"正解！":late?"時間切れ":"残念"}</span><small>${ok?"Correct!":late?"Time's up":"Not quite"}</small>`;
  const bubbles=Array.from({length:ok?22:0},(_,i)=>{const b=document.createElement("i"),a=i/22*6.283,d=120+Math.random()*110;b.className="bub";b.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--s:${10+Math.random()*22}px;--c:${Math.random()*360}`;return b});
  $("fx").replaceChildren(...bubbles,stamp);$("tile").className="tile "+(ok?"pop":"shake");
  setTimeout(()=>{$("fx").replaceChildren();$("tile").className="tile"},1200)}
+function track(n,got){$("track").replaceChildren(...Array.from({length:5},(_,k)=>el("i",k<got.length?(got[k]?"ok":"no"):k===n?"now":"")))}
 async function play(cards){
- const id=++run;playing=true;let correct=0,time=0,marks="";const shown=show("game");
- if(at!=="game"){$("rival").textContent="";$("opts").replaceChildren();$("bar").style.width="100%";$("count").textContent="Get ready";$("tile").textContent=""}
+ const id=++run;playing=true;let correct=0,time=0;const got=[];if(code)save();
+ const shown=show("game");
+ if(at!=="game"){$("rival").textContent="";$("opts").replaceChildren();$("bar").style.width="100%";$("bar").className="bar";$("count").textContent="Get ready";$("tile").textContent="";track(-1,got)}
  await shown;if(id!==run)return;
- for(let n=3;n;n--){deal(n);await new Promise(r=>setTimeout(r,800));if(id!==run)return}
- if(code)save();
+ for(let n=3;n;n--){deal(n);await wait(800);if(id!==run)return}
  for(let i=0;i<cards.length;i++){
-  const q=cards[i];$("count").textContent=`Card ${i+1} of 5`;deal(q.c);
+  const q=cards[i];$("count").textContent=`Card ${i+1} of 5`;track(i,got);deal(q.c);
   await new Promise(next=>{
    const t0=performance.now();let over=false;
-   const buttons=q.o.map(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>pick(o,b);return b});
+   const buttons=q.o.map((o,k)=>{const b=el("button","",o);b.style.setProperty("--i",k);b.onclick=()=>pick(o,b);return b});
    $("opts").replaceChildren(...buttons);
-   $("rival").textContent="";const rt=bot&&setTimeout(()=>$("rival").textContent="The computer has answered.",bot[i].t*1000);
+   $("rival").textContent="";const rt=bot&&setTimeout(()=>$("rival").textContent="The computer has answered",bot[i].t*1000);
    const timer=setTimeout(()=>pick(null),10000);
-   (function tick(){if(over||id!==run)return;$("bar").style.width=Math.max(0,100-(performance.now()-t0)/100)+"%";requestAnimationFrame(tick)})();
-   function pick(o,b){if(over||id!==run)return;over=true;clearTimeout(timer);clearTimeout(rt);marks+=o===q.a?"🟩":"🟥";if(bot)$("rival").textContent=`Computer: ${bot[i].ok?"right":"wrong"} in ${bot[i].t.toFixed(1)}s`;
-    time+=Math.min(10,(performance.now()-t0)/1000);
+   (function tick(){if(over||id!==run)return;const left=Math.max(0,100-(performance.now()-t0)/100);$("bar").style.width=left+"%";$("bar").className=left<30?"bar hot":"bar";requestAnimationFrame(tick)})();
+   function pick(o,b){if(over||id!==run)return;over=true;clearTimeout(timer);clearTimeout(rt);$("bar").className="bar";
+    if(bot)$("rival").textContent=`Computer: ${bot[i].ok?"right":"wrong"} in ${secs(bot[i].t)}`;
+    time+=Math.min(10,(performance.now()-t0)/1000);got.push(o===q.a);track(-1,got);
     if(o===q.a)correct++;else if(b)b.className="wrong";
     buttons.find(x=>x.textContent===q.a).className="right";
     react(o===q.a,o===null);
@@ -282,11 +526,12 @@ async function play(cards){
   });
   if(id!==run)return;
  }
- playing=false;show("end");$("verdict").textContent="";$("copy").hidden=true;
- if(code){await save({correct,time,done:true});board()}
- else finish(correct,time,marks);
+ playing=false;clearEnd();
+ if(code){const r=round;save({correct,time,done:true});seen[pid]={id:pid,name:myName(),round,correct,time,done:true};
+  await show("end");if(id!==run||!code)return;ready=r;board();setTimeout(tryStart,3000)}
+ else{await show("end");if(id===run)finish(correct,time,got.map(x=>x?"🟩":"🟥").join(""))}
 }
-function leave(){if(code&&db)Promise.resolve(db.doc(`rooms/${code}/players/${pid}`).delete()).catch(()=>{});run++;playing=false;unsubs.forEach(u=>u());unsubs=[];code=null;players=[];show("home")}
+function leave(){if(code&&round&&ready===round&&settled!==round)settle(roster().map(p=>p.done?p:{...p,out:true}),true);closeBoard();if(code&&db)Promise.resolve(db.doc(`rooms/${code}/players/${pid}`).delete()).catch(()=>{});run++;playing=false;unsubs.forEach(u=>u());unsubs=[];code=null;players=[];room=null;round=ready=settled=waitFor=0;seen={};$("start").disabled=false;show("home")}
 async function enter(c,create){
  say("Connecting…");await connect();
  if(!db)return say(window.claude?"Online rooms need a signed-in account. Solo games still work.":(/admin-restricted|operation-not-allowed|configuration-not-found/.test(why)?"Friend racing isn't switched on yet: anonymous sign-in is off in Firebase.":"Couldn't reach the online rooms. Check your connection and try again. Solo games still work.")+`\n(${why})`);
@@ -296,14 +541,19 @@ async function enter(c,create){
    if(snap.exists)return say("Couldn't find a free room code. Try again.");
    await ref.set({round:0,deck:""});snap=await ref.get()}
   if(!snap.exists)return say("No room has that code. Check it and try again.");
-  code=c;bot=null;round=snap.data().round;$("room").textContent=c;show("lobby");await save({round:-1});
+  code=c;bot=null;room=snap.data();round=room.round;roundAt=Date.now();seen={};ready=settled=waitFor=0;$("players").replaceChildren();$("last").hidden=true;$("room").replaceChildren(...[...c].map((x,i)=>{const e=el("span","",x);e.style.setProperty("--i",i);return e}));show("lobby");await save({round:-1});
   const lost=()=>say("Lost connection to the room. Leave and rejoin.");
-  unsubs=[db.collection(`rooms/${c}/players`).onSnapshot(s=>{players=s.docs.map(d=>d.data());board()},lost),
-   ref.onSnapshot(s=>{const d=s.exists&&s.data();if(d&&d.round>round&&!playing){round=d.round;play(JSON.parse(d.deck))}},lost)];
+  unsubs=[db.collection(`rooms/${c}/players`).onSnapshot(gotPlayers,lost),
+   ref.onSnapshot(s=>{if(s.exists){room=s.data();tryStart()}},lost)];
  }catch(e){console.error(e);say("Couldn't open the room. "+HELP)}
 }
 $("solo").onclick=()=>startSolo(val("vs"));
-$("daily").onclick=()=>startSolo("daily");
+$("daily").onclick=showDaily;
+$("toSolo").onclick=()=>showRecords("solo");$("toMatches").onclick=()=>showRecords("matches");
+document.querySelectorAll("[name=rec]").forEach(r=>r.onchange=drawRecords);
+$("toLobby").onclick=()=>show("lobby");
+$("room").onclick=()=>navigator.clipboard.writeText(code).then(()=>say("Room code copied")).catch(()=>say("Room code: "+code));
+$("name").value=store.get("name","");$("name").oninput=()=>store.set("name",$("name").value);
 $("copy").onclick=()=>navigator.clipboard.writeText(share).then(()=>say("Copied")).catch(()=>say(share));
 {let d="";
 for(let i=0;i<46;i++){const o=(i/45-.5)*2,edge=Math.abs(o),len=1-Math.random()*(.05+edge*.3)-(Math.random()<.3?Math.random()*.4:0),a0=2.1+Math.random()*.07,w=Math.random()*6;let p="";
@@ -320,8 +570,8 @@ g.addEventListener("animationiteration",()=>g.textContent=words[++n%words.length
 const newCode=()=>Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ"[Math.random()*23|0]).join("");
 $("create").onclick=()=>enter(newCode(),true);
 $("join").onclick=()=>{const c=$("code").value.trim().toUpperCase();/^[A-Z]{4}$/.test(c)?enter(c,false):say("Room codes are four letters.")};
-$("start").onclick=()=>db.doc(`rooms/${code}`).set({round:round+1,deck:JSON.stringify(deck())}).catch(()=>{if(!playing)say("Couldn't start the round. "+HELP)});
-$("again").onclick=()=>code?show("lobby"):startSolo(mode);
+$("start").onclick=startRound;
+$("again").onclick=()=>code?startRound():startSolo(mode);
 document.querySelectorAll(".back").forEach(b=>b.onclick=leave);
 const THEMES={Matcha:150,Sakura:330,Indigo:220,Wisteria:270,Persimmon:24,Ocean:190};
 let look={h:150,mode:""};

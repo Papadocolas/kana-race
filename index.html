@@ -161,6 +161,7 @@ button:disabled{opacity:.6;cursor:default}
 .who b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
 .who em{font-style:normal;font-size:13px;font-weight:700;padding:1px 7px;margin-left:7px;border-radius:9px;background:var(--edge);color:var(--on);white-space:nowrap}
 .who small{font-size:14px;color:var(--soft)}
+.saving{display:block;margin-top:4px;animation:hot .7s ease-in-out infinite alternate}
 .pips{display:flex;gap:4px;margin-top:6px}
 .pips i{width:16px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,var(--card))}
 .pips .on{background:var(--edge)}
@@ -419,7 +420,7 @@ async function firebaseDb(app,keep){
  await U.setPersistence(auth,U[keep]);
  const uid=(await U.signInAnonymously(auth)).user.uid;
  const f=F.getFirestore(a),wrap=d=>({id:d.id,exists:d.exists(),data:()=>d.data()}),all=q=>({docs:q.docs.map(wrap)});
- return{uid,now:()=>F.serverTimestamp(),
+ return{uid,now:()=>F.serverTimestamp(),wake:()=>F.disableNetwork(f).then(()=>F.enableNetwork(f)).catch(()=>{}),
   doc:p=>{const r=F.doc(f,p);return{get:()=>F.getDoc(r).then(wrap),set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),onSnapshot:(ok,no)=>F.onSnapshot(r,d=>ok(wrap(d)),no)}},
   collection:p=>({onSnapshot:(ok,no)=>F.onSnapshot(F.collection(f,p),q=>ok(all(q)),no),get:()=>F.getDocsFromServer(F.collection(f,p)).then(all)}),
   top:(p,n,ok,no)=>F.onSnapshot(F.query(F.collection(f,p),F.orderBy("points","desc"),F.limit(n)),q=>ok(all(q)),no),
@@ -440,7 +441,7 @@ const dots=()=>el("span","dots",el("i"),el("i"),el("i"));
 function who(p,...more){const b=el("b","",p.name);if(p.me&&p.name!=="You")b.append(el("em","","You"));if(p.host)b.append(el("em","host","Host"));return el("span","who",b,...more)}
 function stand(p,i){const n=p.place||i+1,over=p.done||p.out;
  return el("li",`stand ${p.done?"p"+n:""} ${p.me?"me":""}`,el("span","place",p.done?n:"–"),avatar(p.name),
-  over?who(p,p.out?el("small","","Didn't finish"):pips(p.correct)):who(p,el("small","","Still racing")),
+  over?who(p,p.out?el("small","","Didn't finish"):pips(p.correct),...(p.pending?[el("small","saving","Saving…")]:[])):who(p,el("small","","Still racing")),
   p.done?el("span","res",el("b","",p.correct+"/5"),el("small","",secs(p.time))):p.out?"":dots())}
 function seat(p){if(p.open){const a=el("i","ava","?");return el("li","stand seat open",a,el("span","who",el("b","","Open seat"),el("small","","Waiting for a friend to join")),dots())}
  return el("li","stand seat "+(p.me?"me":""),avatar(p.name),who(p,el("small","",p.status)),p.busy?dots():p.ok?el("span","tick","✓"):"")}
@@ -598,24 +599,33 @@ function finishDaily(correct,time,marks){let s=myDaily(day.n);const first=!s;
  $("copy").hidden=false;$("again").textContent="Practice these cards";
  reveal(first?{seal:correct===5?"満":"日",mood:correct===5?"win":"",title:correct===5?"Perfect!":"Challenge done!",sub:`${correct}/5 in ${secs(time)}. Adding you to the leaderboard…`,party:correct>=4}
   :{seal:"練",mood:"",title:"Practice run",sub:`${correct}/5 in ${secs(time)}. Your counted score is ${s.correct}/5 in ${secs(s.ms/1000)}.`});
- drawDaily();openBoard(day.n).then(async()=>{const p=$("banner").querySelector("p");if(!first||!p||at!=="end")return;
-  const n=await myRank(day.n).catch(()=>0);p.textContent=n?`${correct}/5 in ${secs(time)}. You're number ${n} today.`:`${correct}/5 in ${secs(time)}. The leaderboard isn't reachable, so your score will be added next time you open it.`})}
-async function sendDaily(l,n){const s=myDaily(n);if(!s||s.sent)return;s.name=safeName(s.name);s.ms=Math.max(2000,s.ms);
- const r=l.doc(scores(n)+"/"+l.uid);if(!(await r.get()).exists)await r.set({name:s.name,correct:s.correct,ms:s.ms,points:s.correct*100000-s.ms});
- s.sent=true;store.set("daily2",s)}
+ drawDaily();openBoard(day.n);if(!first)return;
+ const mine=run,n=day.n,score=`${correct}/5 in ${secs(time)}.`,tell=t=>{const p=$("banner").querySelector("p");if(p&&run===mine&&at==="end")p.textContent=score+" "+t};
+ const slow=setTimeout(()=>tell("Still saving. You can carry on, it'll finish by itself."),7000);
+ saveDaily(n).then(async ok=>{clearTimeout(slow);drawDaily();if(!ok)return tell("Your score is safe on this device and will be added next time you open the leaderboard.");
+  const k=await Promise.race([myRank(n).catch(()=>0),wait(5000)]);tell(k?`You're number ${k} today.`:"You're on today's leaderboard.")})}
+// Saves today's score, and keeps trying for a while if the connection is poor. Firebase only ever accepts one per day.
+let saving=null;
+function saveDaily(n){const s=myDaily(n);if(!s||s.sent)return Promise.resolve(true);
+ return saving||(saving=(async()=>{for(const pause of [0,2000,5000,10000,20000]){await wait(pause);
+   try{const l=await ranks();if(!l)throw Error("signed out");await putDaily(l,n);return true}catch(e){console.warn("Score not saved yet",e)}}return false})().finally(()=>saving=null))}
+async function putDaily(l,n){const s=myDaily(n);if(!s||s.sent)return;const name=safeName(s.name),ms=Math.max(2000,s.ms),r=l.doc(scores(n)+"/"+l.uid);let had=null;
+ const nudges=[6000,15000].map(t=>setTimeout(()=>l.wake&&l.wake(),t)); // reconnects if the line has gone quiet
+ try{await r.set({name,correct:s.correct,ms,points:s.correct*100000-ms})}catch(e){const g=await r.get();if(!g.exists)throw e;had=g.data()}finally{nudges.forEach(clearTimeout)}
+ store.set("daily2",{...s,name,ms,...(had?{name:had.name,correct:had.correct,ms:had.ms}:{}),sent:true})}
 async function myRank(n){const s=myDaily(n);if(!s||!s.sent)return 0;return 1+await(await ranks()).above(scores(n),s.correct*100000-s.ms)}
 function closeBoard(){if(dailyOff)dailyOff();dailyOff=null;dailyDay="";dailyRows=null;dailyErr=""}
 async function openBoard(n){dailyErr="";
  try{const l=await ranks();if(!l)throw Error("signed out");dailyUid=l.uid;
-  let bad=null;await sendDaily(l,n).catch(e=>{bad=e;console.error(e)});
   if(dailyDay!==n){closeBoard();dailyDay=n;dailyOff=l.top(scores(n),25,async q=>{dailyRows=q.docs.map(d=>{const v=d.data();return{id:d.id,...v,name:safeName(v.name)}});drawDaily();
     if(myDaily(n)?.sent&&!dailyRows.some(r=>r.id===dailyUid)&&dailyRows.length>=25){const k=await myRank(n).catch(()=>0),s=myDaily(n);if(k&&dailyRows){dailyRows.push({id:dailyUid,name:s.name,correct:s.correct,ms:s.ms,place:k});drawDaily()}}},
    e=>{console.error(e);dailyErr="x";closeBoard();dailyErr="x";drawDaily()})}
-  if(bad)say("Couldn't add your score yet. It'll be sent next time you open the leaderboard.")
+  saveDaily(n).then(drawDaily)
  }catch(e){console.error(e);dailyErr="x";drawDaily()}}
 function drawDaily(){const n=(at==="end"||at==="game")&&day?day.n:today().n,s=myDaily(n);
  let rows=(dailyRows||[]).map(r=>({id:r.id,name:r.name,me:r.id===dailyUid,correct:r.correct,time:r.ms/1000,done:true,place:r.place}));
- if(!dailyRows&&s)rows=[{id:dailyUid||"me",name:s.name,me:true,correct:s.correct,time:s.ms/1000,done:true}];
+ // Your own score shows straight away, marked as saving until the leaderboard has it.
+ if(s&&!rows.some(r=>r.me)){const mine={id:dailyUid||"me",name:s.name,me:true,correct:s.correct,time:s.ms/1000,done:true,pending:!s.sent};rows.push(mine);rows.sort(rank);if(rows.indexOf(mine)>=25)mine.place="–"}
  if(at==="end"&&mode==="daily")render($("board"),rows,stand);
  if(at!=="daily-page"&&at!=="home")return;
  render($("dboard"),dailyRows?rows:[],stand);

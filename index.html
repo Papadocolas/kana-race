@@ -9,9 +9,9 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-mode=light]){color-scheme:dark;--bg:hsl(var(--h) 27% 8%);--card:hsl(var(--h) 22% 14%);--ink:hsl(var(--h) 30% 95%);--edge:hsl(var(--h) 45% 60%);--bad:#ef6a57}}
 :root[data-theme=dark]:not([data-mode=light]),:root[data-mode=dark]{color-scheme:dark;--bg:hsl(var(--h) 27% 8%);--card:hsl(var(--h) 22% 14%);--ink:hsl(var(--h) 30% 95%);--edge:hsl(var(--h) 45% 60%);--bad:#ef6a57}
 .lede{font-size:20px;font-weight:700;line-height:1.35;margin:0}
-#pad{position:relative;height:190px;border:2px solid var(--edge);border-radius:12px;overflow:hidden;cursor:crosshair;touch-action:none;background:linear-gradient(#fff,#fff0 50%,#0000 50%,#000),linear-gradient(90deg,#808080 10%,#0000 10%),linear-gradient(90deg,red 10%,#ff0 26.4%,#0f0 42.7%,#0ff 59.1%,#00f 75.5%,#f0f 91.8%,#ff0080 100%)}
+#pad{position:relative;height:88px;border:2px solid var(--edge);border-radius:14px;overflow:hidden;cursor:crosshair;touch-action:none;background:linear-gradient(#fff,#fff0 50%,#0000 50%,#000),linear-gradient(90deg,#808080 10%,#0000 10%),linear-gradient(90deg,#d92626 10%,#d9d926 26.4%,#26d926 42.7%,#26d9d9 59.1%,#2626d9 75.5%,#d926d9 91.8%,#d92680 100%)}
 #pad:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#pad i{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #000,0 3px 8px #0006;transition:scale .25s var(--spring)}
+#pad i{position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #000,0 3px 8px #0006;transition:scale .25s var(--spring)}
 #pad:active i{scale:1.35}
 #pad i[hidden]{display:none}
 .hint{display:flex;gap:10px;align-items:center;margin:10px 0 0;font-size:15px;color:var(--soft);line-height:1.35}
@@ -708,10 +708,10 @@ function paint(){const root=document.documentElement,p=look.pick;
  try{localStorage.setItem("look",JSON.stringify(look))}catch(e){}}
 night.addEventListener("change",paint);new MutationObserver(paint).observe(document.documentElement,{attributeFilter:["data-theme"]});
 {const pad=$("pad"),at2=e=>{const r=pad.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)),l=Math.round(100-y*100);
-  look.pick=x<.1?[0,0,l]:[Math.round((x-.1)/.9*330),100,l];paint()};
+  look.pick=x<.1?[0,0,l]:[Math.round((x-.1)/.9*330),70,l];paint()};
  pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);at2(e)};pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))at2(e)};
- pad.onkeydown=e=>{const d={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,3],ArrowDown:[0,-3]}[e.key];if(!d)return;e.preventDefault();let [h,s,l]=look.pick||[look.h,100,45];
-  if(d[0]){if(!s&&d[0]>0){s=100;h=0}else if(s&&h+d[0]<0){s=0;h=0}else if(s)h=Math.min(330,h+d[0])}look.pick=[h,s,Math.min(100,Math.max(0,l+d[1]))];paint()}}
+ pad.onkeydown=e=>{const d={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,3],ArrowDown:[0,-3]}[e.key];if(!d)return;e.preventDefault();let [h,s,l]=look.pick||[look.h,70,45];
+  if(d[0]){if(!s&&d[0]>0){s=70;h=0}else if(s&&h+d[0]<0){s=0;h=0}else if(s)h=Math.min(330,h+d[0])}look.pick=[h,s,Math.min(100,Math.max(0,l+d[1]))];paint()}}
 for(const [name,h] of Object.entries(THEMES)){const b=document.createElement("button");b.textContent=name;b.dataset.h=h;b.style.borderLeftColor=`hsl(${h} 55% 45%)`;b.onclick=()=>{look.h=h;look.pick=null;paint()};$("swatches").append(b)}
 $("mode").onchange=e=>{look.mode=e.target.value;paint()};
 $("prefs").onclick=()=>show("settings");

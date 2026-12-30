@@ -212,14 +212,28 @@ async function show(id){const t=++turn;$("msg").textContent="";
 function enterAnim(id){const e=$(id);e.classList.add("enter");setTimeout(()=>e.classList.remove("enter"),850)}
 function deal(c){const e=$("tile");e.textContent=c;e.className="tile";void e.offsetWidth;e.className="tile deal"}
 const say=t=>$("msg").textContent=t;
-const pid=Math.random().toString(36).slice(2,10);
+let pid=Math.random().toString(36).slice(2,10);
 let db=null,code=null,round=0,players=[],unsubs=[],run=0,playing=false;
-const ready=(window.claude?claude.use("db"):Promise.resolve(null)).then(d=>db=d).catch(()=>null);
+// Inside Claude the page uses Claude's database. Anywhere else it uses Firebase, loaded only when someone opens a room.
+const FIREBASE={apiKey:"AIzaSyAu9hfIC99c2dainBV3OZRSXbMsRixU7q4",authDomain:"kana-race.firebaseapp.com",projectId:"kana-race",storageBucket:"kana-race.firebasestorage.app",messagingSenderId:"830988329006",appId:"1:830988329006:web:239694b56feb89abcb3fbf"};
+const HELP=window.claude?"You may need Contributor access.":"Check your connection and try again.";
+async function firebaseDb(){
+ const at="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
+ const [A,U,F]=await Promise.all([import(at+"app.js"),import(at+"auth.js"),import(at+"firestore.js")]);
+ const app=A.getApps()[0]||A.initializeApp(FIREBASE),auth=U.getAuth(app);
+ await U.setPersistence(auth,U.browserSessionPersistence);
+ pid=(await U.signInAnonymously(auth)).user.uid;
+ const f=F.getFirestore(app),wrap=d=>({exists:d.exists(),data:()=>d.data()});
+ return{doc:p=>{const r=F.doc(f,p);return{get:()=>F.getDoc(r).then(wrap),set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),onSnapshot:(ok,no)=>F.onSnapshot(r,d=>ok(wrap(d)),no)}},
+  collection:p=>({onSnapshot:(ok,no)=>F.onSnapshot(F.collection(f,p),q=>ok({docs:q.docs.map(wrap)}),no)})}}
+let link=null;
+const connect=()=>link||(link=(window.claude?claude.use("db"):firebaseDb()).then(d=>db=d).catch(e=>{console.error(e);link=null;return null}));
+if(window.claude)connect();
 const line=p=>`${p.name}: ${p.done?`${p.correct}/5 in ${p.time.toFixed(1)}s`:"playing…"}`;
 function list(el,rows){el.replaceChildren(...rows.map(t=>{const li=document.createElement("li");li.textContent=t;return li}))}
 function board(){list($("players"),players.map(p=>p.name));
  if(code)list($("board"),players.filter(p=>p.round===round).sort(rank).map(line))}
-const save=extra=>db.doc(`rooms/${code}/players/${pid}`).set({name:$("name").value.trim()||"Player",round,correct:0,time:0,done:false,...extra}).catch(()=>say("Couldn't save. Ask the owner for Contributor access."));
+const save=extra=>db.doc(`rooms/${code}/players/${pid}`).set({name:$("name").value.trim()||"Player",round,correct:0,time:0,done:false,...extra}).catch(()=>say("Couldn't save your score. "+HELP));
 
 const BOTS={easy:[4,6,.65],medium:[2.5,4,.8],hard:[1.3,2.3,.95]};
 const rank=(a,b)=>b.done-a.done||b.correct-a.correct||a.time-b.time;
@@ -272,25 +286,25 @@ async function play(cards){
  if(code){await save({correct,time,done:true});board()}
  else finish(correct,time,marks);
 }
-function leave(){run++;playing=false;unsubs.forEach(u=>u());unsubs=[];code=null;players=[];show("home")}
+function leave(){if(code&&db)Promise.resolve(db.doc(`rooms/${code}/players/${pid}`).delete()).catch(()=>{});run++;playing=false;unsubs.forEach(u=>u());unsubs=[];code=null;players=[];show("home")}
 async function enter(c,create){
- say("Connecting…");await ready;
- if(!db)return say("Online rooms need the published page and a signed-in account. Solo practice still works.");
+ say("Connecting…");await connect();
+ if(!db)return say(window.claude?"Online rooms need a signed-in account. Solo games still work.":"Couldn't reach the online rooms. Check your connection and try again. Solo games still work.");
  try{
-  const ref=db.doc(`rooms/${c}`);
-  if(create)await ref.set({round:0,deck:""});
-  const snap=await ref.get();
+  let ref=db.doc(`rooms/${c}`),snap=await ref.get();
+  if(create){for(let i=0;snap.exists&&i<5;i++){c=newCode();ref=db.doc(`rooms/${c}`);snap=await ref.get()}
+   if(snap.exists)return say("Couldn't find a free room code. Try again.");
+   await ref.set({round:0,deck:""});snap=await ref.get()}
   if(!snap.exists)return say("No room has that code. Check it and try again.");
   code=c;bot=null;round=snap.data().round;$("room").textContent=c;show("lobby");await save({round:-1});
   const lost=()=>say("Lost connection to the room. Leave and rejoin.");
   unsubs=[db.collection(`rooms/${c}/players`).onSnapshot(s=>{players=s.docs.map(d=>d.data());board()},lost),
    ref.onSnapshot(s=>{const d=s.exists&&s.data();if(d&&d.round>round&&!playing){round=d.round;play(JSON.parse(d.deck))}},lost)];
- }catch(e){say("Couldn't open the room. You may need Contributor access.")}
+ }catch(e){console.error(e);say("Couldn't open the room. "+HELP)}
 }
 $("solo").onclick=()=>startSolo(val("vs"));
 $("daily").onclick=()=>startSolo("daily");
 $("copy").onclick=()=>navigator.clipboard.writeText(share).then(()=>say("Copied")).catch(()=>say(share));
-if(!window.claude)$("race").hidden=true;
 {let d="";
 for(let i=0;i<46;i++){const o=(i/45-.5)*2,edge=Math.abs(o),len=1-Math.random()*(.05+edge*.3)-(Math.random()<.3?Math.random()*.4:0),a0=2.1+Math.random()*.07,w=Math.random()*6;let p="";
  for(let k=0;k<=60;k++){const t=k/60,a=a0+t*5.85,r=205+o*(30-19*t)+Math.sin(t*9+w)*.9+t*9;p+=(k?"L":"M")+(250+Math.cos(a)*r).toFixed(1)+" "+(250+Math.sin(a)*r*.97).toFixed(1)}
@@ -303,9 +317,10 @@ g.addEventListener("animationiteration",()=>g.textContent=words[++n%words.length
 ["の",3,31,92,"side"],["山",13,20,54,"side wide"],["ク",14,45,64,"side wide"],["心",4,58,70,"side"],["ほ",13,72,82,"side wide"],["ラ",3,81,58,"side"],["月",22,86,48,"side wide"],
 ["ツ",97,27,72,"side"],["き",87,36,58,"side wide"],["水",96,49,88,"side"],["ア",86,60,70,"side wide"],["る",97,72,64,"side"],["道",87,82,56,"side wide"]]
 .forEach(([c,x,y,z,k],i)=>{const e=document.createElement("span");e.textContent=c;e.className=k;e.style.cssText=`left:${x}%;top:${y}%;font-size:${z}px;--r:${i%2?6:-6}deg;animation-duration:${6+i%5*1.3}s;animation-delay:${-i*1.7}s`;$("edge").append(e)});
-$("create").onclick=()=>enter(Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ"[Math.random()*23|0]).join(""),true);
-$("join").onclick=()=>enter($("code").value.trim().toUpperCase()||"-",false);
-$("start").onclick=()=>db.doc(`rooms/${code}`).set({round:round+1,deck:JSON.stringify(deck())}).catch(()=>say("Couldn't start. You may need Contributor access."));
+const newCode=()=>Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ"[Math.random()*23|0]).join("");
+$("create").onclick=()=>enter(newCode(),true);
+$("join").onclick=()=>{const c=$("code").value.trim().toUpperCase();/^[A-Z]{4}$/.test(c)?enter(c,false):say("Room codes are four letters.")};
+$("start").onclick=()=>db.doc(`rooms/${code}`).set({round:round+1,deck:JSON.stringify(deck())}).catch(()=>{if(!playing)say("Couldn't start the round. "+HELP)});
 $("again").onclick=()=>code?show("lobby"):startSolo(mode);
 document.querySelectorAll(".back").forEach(b=>b.onclick=leave);
 const THEMES={Matcha:150,Sakura:330,Indigo:220,Wisteria:270,Persimmon:24,Ocean:190};

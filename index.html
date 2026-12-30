@@ -149,6 +149,20 @@ button:disabled{opacity:.6;cursor:default}
 .seat.open .ava{background:none;border:2px dashed var(--edge);color:var(--edge)}
 .join{animation:join .5s calc(var(--i,0)*.07s) var(--glide) both}
 .bump{animation:pop .5s}
+.tick{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--edge);color:var(--bg);font-size:16px;font-weight:700}
+.join .tick,.bump .tick{animation:slam .45s .1s both}
+.who em.host{background:#e2b23c;color:#2b1f00}
+#start,#again{position:relative;overflow:hidden;isolation:isolate}
+#start.go{animation:nudgeup 1.3s ease-in-out infinite}
+#start.on,#again.on{background:var(--card);color:var(--ink)}
+#again::before,#start::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--edge) 30%,var(--card));transform-origin:left;scale:var(--fill,0) 1;transition:scale .5s var(--glide)}
+#start:not(.on)::before,#again:not(.on)::before{display:none}
+#again small,#start small{display:block;font-size:14px;font-weight:400;line-height:1.3}
+#ask:not(:empty){margin:4px 0 6px;padding:16px;text-align:center;background:var(--card);border:2px solid var(--edge);border-radius:12px;animation:pop .5s,join .4s var(--spring)}
+#ask.bad{border-color:var(--bad)}
+#ask .ava{margin:0 auto 8px}#ask b.t{display:block;font:600 24px/1.2 "Klee One",serif;overflow-wrap:anywhere}#ask p{margin:4px 0 0;color:var(--soft)}
+#ask .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+@keyframes nudgeup{50%{scale:1.03}}
 .empty{text-align:center;color:var(--soft);margin:6px 0 16px;padding:0 10px}.empty:empty{display:none}
 #room{display:flex;justify-content:center;gap:10px;border:0;background:none;padding:6px 0;margin:0}
 #room span{width:64px;height:82px;box-sizing:border-box;display:grid;place-items:center;background:var(--card);border:6px solid var(--edge);border-radius:10px;font-size:38px;font-weight:700;animation:deal .5s calc(.25s + var(--i)*.09s) var(--spring) both}
@@ -269,8 +283,9 @@ button:disabled{opacity:.6;cursor:default}
 <h2>Players</h2>
 <ul class="stands" id="players"></ul>
 <div id="last" hidden><h2>Last round</h2><ol class="stands" id="lastBoard"></ol></div>
-<button class="main" id="start">Start round</button>
-<button class="back">Leave</button>
+<p class="empty" id="lnote" role="status"></p>
+<button class="main" id="start">Start race</button>
+<button class="back">Leave room</button>
 </section>
 <section id="game" hidden>
 <div class="track"><b id="count"></b><span id="track"></span></div><div class="bar" id="bar"></div>
@@ -281,10 +296,11 @@ button:disabled{opacity:.6;cursor:default}
 <section id="end" hidden>
 <div class="banner" id="banner" role="status"></div>
 <ol class="stands" id="board"></ol>
+<div id="ask" role="status"></div>
 <button class="main" id="again">Play again</button>
 <button id="copy" hidden>Copy my score</button>
 <button id="toLobby" hidden>Back to room</button>
-<button class="back">Home</button>
+<button class="back" id="endHome">Home</button>
 </section>
 <p id="msg" role="status"></p>
 </main>
@@ -333,14 +349,14 @@ async function firebaseDb(app,keep){
  await U.setPersistence(auth,U[keep]);
  const uid=(await U.signInAnonymously(auth)).user.uid;
  const f=F.getFirestore(a),wrap=d=>({id:d.id,exists:d.exists(),data:()=>d.data()}),all=q=>({docs:q.docs.map(wrap)});
- return{uid,
+ return{uid,now:()=>F.serverTimestamp(),
   doc:p=>{const r=F.doc(f,p);return{get:()=>F.getDoc(r).then(wrap),set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),onSnapshot:(ok,no)=>F.onSnapshot(r,d=>ok(wrap(d)),no)}},
   collection:p=>({onSnapshot:(ok,no)=>F.onSnapshot(F.collection(f,p),q=>ok(all(q)),no),get:()=>F.getDocsFromServer(F.collection(f,p)).then(all)}),
   top:(p,n,ok,no)=>F.onSnapshot(F.query(F.collection(f,p),F.orderBy("points","desc"),F.limit(n)),q=>ok(all(q)),no),
   above:(p,n)=>F.getCountFromServer(F.query(F.collection(f,p),F.where("points",">",n))).then(c=>c.data().count)}}
 async function claudeDb(){const d=await claude.use("db");if(!d)return null;
  let uid=store.get("uid");if(!uid)store.set("uid",uid=Math.random().toString(36).slice(2,12));
- return{uid:pid+uid,doc:p=>d.doc(p),collection:p=>d.collection(p),top:(p,n,ok,no)=>d.collection(p).orderBy("points","desc").limit(n).onSnapshot(ok,no),above:async()=>0}}
+ return{uid:pid+uid,now:()=>Date.now(),doc:p=>d.doc(p),collection:p=>d.collection(p),top:(p,n,ok,no)=>d.collection(p).orderBy("points","desc").limit(n).onSnapshot(ok,no),above:async()=>0}}
 let link=null,why="",ranksLink=null;
 // Rooms use one sign-in per tab, so two tabs can race. The leaderboard uses one per browser, so a day has one score.
 const connect=()=>link||(link=(window.claude?claudeDb():firebaseDb("rooms","browserSessionPersistence")).then(d=>{if(d)pid=d.uid;return db=d}).catch(e=>{console.error(e);link=null;why=e.code||e.message||"unknown";return null}));
@@ -351,13 +367,13 @@ const KANA=[..."あいうえおかきくけこさしすせそたちつてとな�
 function avatar(name){let h=7;for(const c of name)h=h*31+c.codePointAt(0)>>>0;const e=el("i","ava",KANA[h%46]);e.lang="ja";e.style.setProperty("--a",h%360);return e}
 const pips=n=>{const e=el("span","pips");for(let k=0;k<5;k++){const i=el("i",k<n?"on":"");i.style.setProperty("--k",k);e.append(i)}return e};
 const dots=()=>el("span","dots",el("i"),el("i"),el("i"));
-function who(p,...more){const b=el("b","",p.name);if(p.me&&p.name!=="You")b.append(el("em","","You"));return el("span","who",b,...more)}
+function who(p,...more){const b=el("b","",p.name);if(p.me&&p.name!=="You")b.append(el("em","","You"));if(p.host)b.append(el("em","host","Host"));return el("span","who",b,...more)}
 function stand(p,i){const n=p.place||i+1,over=p.done||p.out;
  return el("li",`stand ${p.done?"p"+n:""} ${p.me?"me":""}`,el("span","place",p.done?n:"–"),avatar(p.name),
   over?who(p,p.out?el("small","","Didn't finish"):pips(p.correct)):who(p,el("small","","Still racing")),
   p.done?el("span","res",el("b","",p.correct+"/5"),el("small","",secs(p.time))):p.out?"":dots())}
 function seat(p){if(p.open){const a=el("i","ava","?");return el("li","stand seat open",a,el("span","who",el("b","","Open seat"),el("small","","Waiting for a friend to join")),dots())}
- return el("li","stand seat "+(p.me?"me":""),avatar(p.name),who(p,el("small","",p.busy?"Still racing":"Ready")),p.busy?dots():"")}
+ return el("li","stand seat "+(p.me?"me":""),avatar(p.name),who(p,el("small","",p.status)),p.busy?dots():p.ok?el("span","tick","✓"):"")}
 // Redraws a list, animating only what is new, changed or moved.
 function render(box,items,make){const was={};for(const c of box.children)was[c.dataset.k]={top:c.offsetTop,sig:c.dataset.s,e:c};
  box.replaceChildren(...items.map((it,i)=>{const sig=i+JSON.stringify(it),w=was[it.id];if(w&&w.sig===sig)return w.e;
@@ -368,14 +384,20 @@ function party(){if(calm.matches)return;$("party").replaceChildren(...Array.from
 function reveal(o){const b=$("banner"),seal=el("div","seal",o.seal);seal.lang="ja";b.className="banner "+o.mood;
  b.replaceChildren(seal,el("h1","",o.title),el("p","",o.sub||""));if(o.fresh)b.append(el("p","new",o.fresh));if(o.party)party()}
 function clearEnd(){$("banner").replaceChildren();$("board").replaceChildren();$("copy").hidden=true;$("toLobby").hidden=!code;
- $("again").disabled=false;$("again").textContent=code?"Rematch":"Play again"}
+ askBox("");const R=$("again");R.hidden=R.disabled=false;R.className="main";R.dataset.k="";R.textContent=code?"Rematch":"Play again";$("endHome").textContent=code?"Leave room":"Home"}
 
 // ---- a round between friends ----
 let room=null,roundAt=0,ready=0,settled=0,waitFor=0,seen={};
 const lastFinish=75000; // longest a round can take, with room to spare
 const who2=p=>`rooms/${code}/players${p?"/"+p:""}`;
-function gotPlayers(q){players=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?-1:1);
- for(const p of players)if(p.round===round&&!(seen[p.id]?.done&&!p.done))seen[p.id]=p;board()}
+let beats={},known=null,declined="",asked=0,noHost=0,askKey="";
+const when=a=>a?.toMillis?a.toMillis():a;
+function gotPlayers(q){if(!code)return;players=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?-1:1);
+ for(const p of players){const v=when(p.at);if(!beats[p.id]||(v&&beats[p.id].v!==v))beats[p.id]={v,t:Date.now()};
+  if(p.round===round&&!(seen[p.id]?.done&&!p.done))seen[p.id]=p}
+ const names=Object.fromEntries(players.map(p=>[p.id,p.name]));
+ if(known&&at==="lobby"){for(const i in names)if(!(i in known)&&i!==pid)say(names[i]+" joined");for(const i in known)if(!(i in names)&&i!==pid)say(known[i]+" left the room")}
+ known=names;board()}
 function roster(){const late=Date.now()-roundAt>lastFinish;return Object.values(seen).map(p=>({id:p.id,name:p.name,me:p.id===pid,correct:p.correct,time:p.time,done:p.done,
   out:!p.done&&p.id!==pid&&(late||!players.some(x=>x.id===p.id))})).sort(rank)}
 const gap=(a,b)=>a.correct!==b.correct?cards(a.correct-b.correct):secs(Math.max(.1,b.time-a.time));
@@ -387,24 +409,66 @@ function outcome(rows){const me=rows.find(p=>p.me),top=rows[0],next=rows.find(p=
 function settle(rows,quiet){settled=round;if(!rows.some(p=>p.me&&p.done))return;const o=outcome(rows);
  if(!quiet&&at==="end")reveal(o);
  if(rows.length>1){const h=store.get("matches",[]);h.unshift({t:Date.now(),res:o.res,rows:rows.map(({name,me,correct,time,done})=>({name,me,correct,time,done}))});store.set("matches",h.slice(0,60))}}
-function board(){if(!code)return;
- const rows=roster(),busy=rows.filter(p=>!p.done&&!p.out),names=busy.map(p=>p.me?"you":p.name).join(" and ");
- render($("players"),[...players.map(p=>({id:p.id,name:p.name,me:p.id===pid,busy:busy.some(b=>b.id===p.id)})),...(players.length<2?[{id:"open",open:true}]:[])],seat);
- for(const [b,t] of [["start","Start round"],["again","Rematch"]]){$(b).disabled=busy.length>0;$(b).textContent=busy.length?`Waiting for ${names}`:t}
+const names=l=>l.map(p=>p.me||p.id===pid?"you":p.name).join(" and ");
+function board(){if(!code||!room)return;
+ const rows=roster(),busy=rows.filter(p=>!p.done&&!p.out),nx=round+1,isHost=room.host===pid;
+ const here=players.map(p=>p.id===pid?{...p,vote:mine.vote}:p),others=here.filter(p=>p.id!==pid);
+ const yes=here.filter(p=>p.vote===nx),no=here.filter(p=>p.vote===-nx),unready=others.filter(p=>p.vote!==nx),inNow=mine.vote===nx;
+ if(!playing&&no.length){
+  if(inNow){declined=names(no);return void setVote(0)}
+  if(mine.vote===-nx&&!yes.length)return void setVote(0)}
+ render($("players"),[...[...here].sort((a,b)=>(b.id===room.host)-(a.id===room.host)).map(p=>{const b=busy.some(x=>x.id===p.id),h=p.id===room.host,ok=p.vote===nx;
+   return{id:p.id,name:p.name,me:p.id===pid,host:h,busy:b,ok:ok&&!b,status:b?"Still racing":ok?"Ready to race":h?"Starts the race":"Not ready yet"}}),...(here.length<2?[{id:"open",open:true}]:[])],seat);
+ const S=$("start"),set=(b,off,text,small,cls,fill)=>{b.disabled=off;const k=text+"|"+(small||"");if(b.dataset.k!==k){b.dataset.k=k;b.replaceChildren(text,...(small?[el("small","",small)]:[]))}b.className="main "+(cls||"");b.style.setProperty("--fill",fill||0)};
+ $("lnote").textContent=busy.length?"":isHost?(others.length?"You're the host. The race can start once everyone is ready.":"Share the code. You need at least one friend to race."):`${(here.find(p=>p.id===room.host)||{name:"The host"}).name} starts the race once everyone is ready.`;
+ if(busy.length)set(S,true,"Waiting for "+names(busy));
+ else if(!isHost)set(S,false,inNow?"You're ready!":"Ready to race",inNow?"Tap to cancel":"",inNow?"on":"",1);
+ else if(!others.length)set(S,true,"Waiting for a friend");
+ else if(unready.length)set(S,true,`${others.length-unready.length} of ${others.length} ready`,"Waiting for "+names(unready));
+ else set(S,false,"Start race","","go");
  if(round&&ready===round){render($("board"),rows,stand);
   if(busy.length){if(waitFor!==round){waitFor=round;reveal({seal:"待",mood:"wait",title:"You're in!",sub:""})}
-   const p=$("banner").querySelector("p");if(p)p.textContent=`Waiting for ${names} to finish. Results appear here.`}
-  else if(settled!==round)settle(rows)}
- $("last").hidden=!(round&&settled===round&&rows.length);if(!$("last").hidden)render($("lastBoard"),rows,stand)}
+   const p=$("banner").querySelector("p");if(p)p.textContent=`Waiting for ${names(busy)} to finish. Results appear here.`}
+  else if(settled!==round)settle(rows);
+  const R=$("again"),gone=rows.filter(p=>!p.me&&!players.some(x=>x.id===p.id)),want=yes.filter(p=>p.id!==pid),prompt=!busy.length&&want.length&&!inNow&&!no.length;
+  R.hidden=!!prompt;
+  if(busy.length)set(R,true,"Waiting for "+names(busy));
+  else if(!others.length)set(R,true,"No one left to race");
+  else if(inNow)set(R,false,`Rematch: ${yes.length} of ${here.length} in`,`Waiting for ${names(here.filter(p=>p.vote!==nx))}. Tap to cancel.`,"on",yes.length/here.length);
+  else set(R,no.length>0,declined?"Ask again":"Rematch");
+  if(prompt){declined="";askBox("want"+names(want),"",avatar(want[0].name),`${names(want)} ${want.length>1?"want":"wants"} a rematch!`,`${yes.length} of ${here.length} players are in.`,
+    [["I'm in","main",()=>setVote(nx)],["Decline","",()=>setVote(-nx)]],yes.length+"/"+here.length)}
+  else if(!busy.length&&declined)askBox("no"+declined,"bad",null,"Rematch declined",`${declined[0].toUpperCase()+declined.slice(1)} said no this time. You can ask again or leave.`,[]);
+  else if(!busy.length&&gone.length)askBox("gone"+names(gone),"bad",null,`${names(gone)} left the room`,others.length?"You can still race whoever is here.":"Wait in the room for someone new, or leave.",[]);
+  else askBox("")}
+ $("last").hidden=!(round&&settled===round&&rows.length);if(!$("last").hidden)render($("lastBoard"),rows,stand);
+ // Once every player has voted for the rematch, the host's device starts it.
+ if(isHost&&inNow&&others.length&&!unready.length&&!busy.length&&!playing&&asked!==nx)startRound()}
+function askBox(key,cls,pic,title,sub,acts,count){const b=$("ask");key+=count||"";if(key===askKey)return;askKey=key;b.className=cls||"";b.replaceChildren();if(!key)return;
+ void b.offsetWidth;if(pic)b.append(pic);b.append(el("b","t",title),el("p","",sub));
+ if(acts.length)b.append(el("div","pair",...acts.map(([t,c,f])=>{const x=el("button",c,t);x.onclick=f;return x})))}
+// Keeps the room tidy: says "still here", clears out anyone who closed the game, and passes on the host role if the host has gone.
+setInterval(()=>save({},true),20000);
+setInterval(()=>{if(!code||!db||!room||!players.length)return;
+ for(const p of players)if(p.id!==pid&&beats[p.id]&&Date.now()-beats[p.id].t>80000)Promise.resolve(db.doc(who2(p.id)).delete()).catch(()=>{});
+ noHost=players.some(p=>p.id===room.host)?0:noHost+1;
+ if(noHost>1&&players[0].id===pid){noHost=0;db.doc(`rooms/${code}`).set({...room,host:pid}).then(()=>say("You're the host now")).catch(()=>{})}},3000);
+addEventListener("pagehide",()=>{if(code&&db)Promise.resolve(db.doc(who2(pid)).delete()).catch(()=>{})});
+addEventListener("pageshow",e=>{if(e.persisted)save({},true)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)save({},true)});
 // Backs up the live updates: while anyone is still racing, ask for the latest scores every few seconds.
 setInterval(()=>{if(!code||!db||playing||!roster().some(p=>!p.done)||Date.now()-roundAt>lastFinish+9000)return;const c=code;
  db.collection(who2()).get().then(q=>{if(c===code)gotPlayers(q)}).catch(board)},3000); // also notices when someone has left
 function tryStart(){if(!code||playing||!room||room.round<=round)return;
  if(ready===round&&round&&settled!==round)settle(roster(),true);
  let d;try{d=JSON.parse(room.deck)}catch(e){return}
- round=room.round;roundAt=Date.now();seen={};play(d)}
-const startRound=()=>db.doc(`rooms/${code}`).set({round:Math.max(round,room?room.round:0)+1,deck:JSON.stringify(deck())}).catch(()=>{if(!playing)say("Couldn't start the round. "+HELP)});
-const save=extra=>db.doc(`rooms/${code}/players/${pid}`).set({name:myName(),round,correct:0,time:0,done:false,...extra}).catch(()=>say("Couldn't save your score. "+HELP));
+ round=room.round;roundAt=Date.now();seen={};declined="";askBox("");play(d)}
+function startRound(){if(!code||room.host!==pid)return;const n=round+1;asked=n;
+ db.doc(`rooms/${code}`).set({round:n,deck:JSON.stringify(deck()),host:pid}).catch(e=>{console.error(e);asked=0;if(!playing)say("Couldn't start the race. "+HELP)})}
+let mine={};
+// Writes this player's own record. "vote" is the round they want next: positive for ready, negative for declined.
+const save=(extra,quiet)=>{if(!code||!db)return;Object.assign(mine,extra);return db.doc(who2(pid)).set({...mine,at:db.now()}).catch(e=>{console.error(e);if(!quiet)say("Couldn't save to the room. "+HELP)})};
+const setVote=v=>{mine.vote=v;const p=save({vote:v});board();return p};
 
 const BOTS={easy:[4,6,.65],medium:[2.5,4,.8],hard:[1.3,2.3,.95]};
 const rank=(a,b)=>b.done-a.done||b.correct-a.correct||a.time-b.time;
@@ -502,7 +566,7 @@ function react(ok,late){const stamp=document.createElement("div");stamp.classNam
  setTimeout(()=>{$("fx").replaceChildren();$("tile").className="tile"},1200)}
 function track(n,got){$("track").replaceChildren(...Array.from({length:5},(_,k)=>el("i",k<got.length?(got[k]?"ok":"no"):k===n?"now":"")))}
 async function play(cards){
- const id=++run;playing=true;let correct=0,time=0;const got=[];if(code)save();
+ const id=++run;playing=true;let correct=0,time=0;const got=[];if(code)save({round,correct:0,time:0,done:false,vote:0});
  const shown=show("game");
  if(at!=="game"){$("rival").textContent="";$("opts").replaceChildren();$("bar").style.width="100%";$("bar").className="bar";$("count").textContent="Get ready";$("tile").textContent="";track(-1,got)}
  await shown;if(id!==run)return;
@@ -527,11 +591,11 @@ async function play(cards){
   if(id!==run)return;
  }
  playing=false;clearEnd();
- if(code){const r=round;save({correct,time,done:true});seen[pid]={id:pid,name:myName(),round,correct,time,done:true};
+ if(code){const r=round;save({round,correct,time,done:true});seen[pid]={id:pid,name:myName(),round,correct,time,done:true};
   await show("end");if(id!==run||!code)return;ready=r;board();setTimeout(tryStart,3000)}
  else{await show("end");if(id===run)finish(correct,time,got.map(x=>x?"🟩":"🟥").join(""))}
 }
-function leave(){if(code&&round&&ready===round&&settled!==round)settle(roster().map(p=>p.done?p:{...p,out:true}),true);closeBoard();if(code&&db)Promise.resolve(db.doc(`rooms/${code}/players/${pid}`).delete()).catch(()=>{});run++;playing=false;unsubs.forEach(u=>u());unsubs=[];code=null;players=[];room=null;round=ready=settled=waitFor=0;seen={};$("start").disabled=false;show("home")}
+function leave(){if(code&&round&&ready===round&&settled!==round)settle(roster().map(p=>p.done?p:{...p,out:true}),true);closeBoard();if(code&&db)Promise.resolve(db.doc(`rooms/${code}/players/${pid}`).delete()).catch(()=>{});run++;playing=false;unsubs.forEach(u=>u());unsubs=[];code=null;players=[];room=null;round=ready=settled=waitFor=0;seen={};beats={};known=null;declined="";asked=noHost=0;mine={};show("home")}
 async function enter(c,create){
  say("Connecting…");await connect();
  if(!db)return say(window.claude?"Online rooms need a signed-in account. Solo games still work.":(/admin-restricted|operation-not-allowed|configuration-not-found/.test(why)?"Friend racing isn't switched on yet: anonymous sign-in is off in Firebase.":"Couldn't reach the online rooms. Check your connection and try again. Solo games still work.")+`\n(${why})`);
@@ -539,19 +603,21 @@ async function enter(c,create){
   let ref=db.doc(`rooms/${c}`),snap=await ref.get();
   if(create){for(let i=0;snap.exists&&i<5;i++){c=newCode();ref=db.doc(`rooms/${c}`);snap=await ref.get()}
    if(snap.exists)return say("Couldn't find a free room code. Try again.");
-   await ref.set({round:0,deck:""});snap=await ref.get()}
+   await ref.set({round:0,deck:"",host:db.uid});snap=await ref.get()}
   if(!snap.exists)return say("No room has that code. Check it and try again.");
-  code=c;bot=null;room=snap.data();round=room.round;roundAt=Date.now();seen={};ready=settled=waitFor=0;$("players").replaceChildren();$("last").hidden=true;$("room").replaceChildren(...[...c].map((x,i)=>{const e=el("span","",x);e.style.setProperty("--i",i);return e}));show("lobby");await save({round:-1});
+  if(!snap.data().host)return say("That room has expired. Create a new one.");
+  code=c;bot=null;room=snap.data();round=room.round;roundAt=Date.now();seen={};ready=settled=waitFor=0;$("players").replaceChildren();$("last").hidden=true;$("room").replaceChildren(...[...c].map((x,i)=>{const e=el("span","",x);e.style.setProperty("--i",i);return e}));show("lobby");beats={};known=null;declined="";asked=noHost=0;$("start").dataset.k="";
+  await save({name:myName(),round:-1,correct:0,time:0,done:false,vote:0});
   const lost=()=>say("Lost connection to the room. Leave and rejoin.");
   unsubs=[db.collection(`rooms/${c}/players`).onSnapshot(gotPlayers,lost),
-   ref.onSnapshot(s=>{if(s.exists){room=s.data();tryStart()}},lost)];
+   ref.onSnapshot(s=>{if(s.exists){room=s.data();tryStart();if(!playing)board()}},lost)];
  }catch(e){console.error(e);say("Couldn't open the room. "+HELP)}
 }
 $("solo").onclick=()=>startSolo(val("vs"));
 $("daily").onclick=showDaily;
 $("toSolo").onclick=()=>showRecords("solo");$("toMatches").onclick=()=>showRecords("matches");
 document.querySelectorAll("[name=rec]").forEach(r=>r.onchange=drawRecords);
-$("toLobby").onclick=()=>show("lobby");
+$("toLobby").onclick=()=>{declined="";setVote(0);show("lobby")};
 $("room").onclick=()=>navigator.clipboard.writeText(code).then(()=>say("Room code copied")).catch(()=>say("Room code: "+code));
 $("name").value=store.get("name","");$("name").oninput=()=>store.set("name",$("name").value);
 $("copy").onclick=()=>navigator.clipboard.writeText(share).then(()=>say("Copied")).catch(()=>say(share));
@@ -570,8 +636,8 @@ g.addEventListener("animationiteration",()=>g.textContent=words[++n%words.length
 const newCode=()=>Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ"[Math.random()*23|0]).join("");
 $("create").onclick=()=>enter(newCode(),true);
 $("join").onclick=()=>{const c=$("code").value.trim().toUpperCase();/^[A-Z]{4}$/.test(c)?enter(c,false):say("Room codes are four letters.")};
-$("start").onclick=startRound;
-$("again").onclick=()=>code?startRound():startSolo(mode);
+$("start").onclick=()=>room.host===pid?startRound():setVote(mine.vote===round+1?0:round+1);
+$("again").onclick=()=>{if(!code)return startSolo(mode);declined="";setVote(mine.vote===round+1?0:round+1)};
 document.querySelectorAll(".back").forEach(b=>b.onclick=leave);
 const THEMES={Matcha:150,Sakura:330,Indigo:220,Wisteria:270,Persimmon:24,Ocean:190};
 let look={h:150,mode:""};

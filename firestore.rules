@@ -4,8 +4,9 @@ service cloud.firestore {
     match /rooms/{code} {
       function validRoom() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['round', 'deck'])
-          && d.keys().hasAll(['round', 'deck'])
+        return d.keys().hasOnly(['round', 'deck', 'host'])
+          && d.keys().hasAll(['round', 'deck', 'host'])
+          && d.host is string
           && d.round is int
           && d.deck is string
           && d.deck.size() < 2000;
@@ -15,21 +16,35 @@ service cloud.firestore {
       allow create: if request.auth != null
         && code.matches('^[A-Z]{4}$')
         && validRoom()
-        && request.resource.data.round == 0;
-      allow update: if request.auth != null
-        && validRoom()
-        && request.resource.data.round == resource.data.round + 1;
+        && request.resource.data.round == 0
+        && request.resource.data.host == request.auth.uid;
+      // Only the host can start a round.
+      function hostStarts() {
+        return resource.data.host == request.auth.uid
+          && request.resource.data.host == resource.data.host
+          && request.resource.data.round == resource.data.round + 1;
+      }
+      // If the host has left, another player can take over.
+      function newHost() {
+        return !exists(/databases/$(database)/documents/rooms/$(code)/players/$(resource.data.host))
+          && request.resource.data.host == request.auth.uid
+          && request.resource.data.round == resource.data.round
+          && request.resource.data.deck == resource.data.deck;
+      }
+      allow update: if request.auth != null && validRoom() && (hostStarts() || newHost());
 
       match /players/{uid} {
         function validPlayer() {
           let d = request.resource.data;
-          return d.keys().hasOnly(['name', 'round', 'correct', 'time', 'done'])
-            && d.keys().hasAll(['name', 'round', 'correct', 'time', 'done'])
+          return d.keys().hasOnly(['name', 'round', 'correct', 'time', 'done', 'vote', 'at'])
+            && d.keys().hasAll(['name', 'round', 'correct', 'time', 'done', 'vote', 'at'])
             && d.name is string && d.name.size() <= 16
             && d.round is int
             && d.correct is int && d.correct >= 0 && d.correct <= 5
             && d.time is number && d.time >= 0 && d.time <= 60
-            && d.done is bool;
+            && d.done is bool
+            && d.vote is int
+            && d.at == request.time;
         }
         allow read: if request.auth != null;
         // Each player can only write their own score.
@@ -37,7 +52,9 @@ service cloud.firestore {
           && request.auth.uid == uid
           && code.matches('^[A-Z]{4}$')
           && validPlayer();
-        allow delete: if request.auth != null && request.auth.uid == uid;
+        // Players can remove themselves, and anyone can clear out a player who has been gone for a minute.
+        allow delete: if request.auth != null
+          && (request.auth.uid == uid || resource.data.at < request.time - duration.value(60, 's'));
       }
     }
 

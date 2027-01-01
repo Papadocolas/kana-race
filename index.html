@@ -65,6 +65,16 @@ button,.pick label{transition:scale .25s var(--spring),background-color .2s,colo
 .row{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;margin:0;padding:15px 18px}
 .row b{display:block;font-size:20px;line-height:1.25}
 .row small{display:block;margin-top:3px;font-size:15px;font-weight:400;line-height:1.35}
+#daily{margin:0;padding:16px 18px 18px;text-align:left;font-weight:400}
+#daily .top{display:flex;justify-content:space-between;align-items:center;gap:10px}#daily b{font-size:21px;line-height:1.25}
+#daily em{flex:none;font-style:normal;font-size:14px;font-weight:700;padding:3px 11px;border-radius:12px;background:#e2b23c;color:#2b1f00}
+#daily small{display:block;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.minis{display:flex;gap:8px;margin:13px 0 11px}
+.minis i{width:38px;height:50px;box-sizing:border-box;display:grid;place-items:center;border-radius:6px;background:var(--card);color:var(--ink);font:600 24px/1 "Klee One",serif}
+.minis i.no{color:var(--bad)}
+.minis.todo i{animation:peek 3.2s calc(var(--k)*.14s + 1s) ease-in-out infinite}
+@keyframes peek{0%,24%,100%{translate:0 0;rotate:0deg}12%{translate:0 -6px;rotate:-5deg}}
+.cta{display:block;margin-top:14px;padding:11px;border-radius:8px;background:var(--on);color:var(--edge);font-weight:700;text-align:center}
 .fold{margin-top:12px;border:2px solid var(--edge);border-radius:10px;background:var(--card);overflow:hidden}
 .fold>.row{border:0;border-radius:8px;background:none}
 .fold>.row:focus-visible{outline-offset:-5px}
@@ -85,12 +95,12 @@ button,.pick label{transition:scale .25s var(--spring),background-color .2s,colo
 .pick label:has(:checked){background:var(--edge);border-color:var(--edge);color:var(--on);font-weight:700}
 .pick label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 .pick label:active{scale:.95}
-.decks{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 18px}
+.decks,.four{grid-template-columns:repeat(6,minmax(0,1fr))}.decks>label,.four>button{grid-column:span 2}.decks>label:nth-of-type(-n+2),.four>button:nth-of-type(-n+2){grid-column:span 3}.decks .lv,.deckbox .lv{grid-column:1/-1;margin:4px 0 -3px;font-size:15px;color:var(--soft)}.decks small,.four small{display:block;font-size:13px;font-weight:400;opacity:.8}
+.decks{margin:0 0 18px}
 .decks label{padding:10px 2px 9px;font-size:14px}
 .decks i{font:600 32px/1.2 "Klee One",serif;letter-spacing:-.08em;transition:scale .4s var(--spring)}
 .decks :checked+i{scale:1.14}
-.modes{grid-template-columns:repeat(3,minmax(0,1fr))}
-.modes label:nth-of-type(1),.modes label:nth-of-type(5){grid-column:1/-1}
+.modes{grid-template-columns:repeat(4,minmax(0,1fr))}.modes label{padding:8px 1px}@media(max-width:359px){.modes{gap:5px}.modes label{font-size:13px}}
 .foot{display:flex;gap:8px;margin:14px 0 0 -12px}
 #prefs,#toPrivacy{width:auto;margin:0;padding:10px 12px;border-color:transparent;background:none;text-decoration:underline;text-underline-offset:4px}
 #art{transition:opacity .5s}
@@ -176,9 +186,10 @@ button:disabled{opacity:.6;cursor:default}
 .join{animation:join .5s calc(var(--i,0)*.07s) var(--glide) both}
 .bump{animation:pop .5s}
 .deckbox{margin:20px 0 16px}.deckbox h2{margin:0 0 2px}.deckbox p{margin:0 0 10px;font-size:15px;color:var(--soft)}.deckbox:empty{display:none}.deckbox p[hidden]+.four{margin-top:12px}
-.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.four button{position:relative;margin:0;padding:10px 2px 9px;font-size:14px;font-weight:400;line-height:1.25;border-color:color-mix(in srgb,var(--edge) 40%,var(--card));border-radius:8px}
-.four button>i{display:block;font:600 32px/1.2 "Klee One",serif;letter-spacing:-.08em}
+.four{display:grid;gap:8px}
+.four button{position:relative;margin:0;padding:6px 2px;font-size:14px;font-weight:400;line-height:1.25;border-color:color-mix(in srgb,var(--edge) 40%,var(--card));border-radius:8px}
+#lobby h2{margin:20px 0 8px}#lobby .deckbox h2{margin:0 0 2px}#lobby .head{margin:0 0 14px}
+.four button>i{display:block;font:600 25px/1.15 "Klee One",serif;letter-spacing:-.08em}
 .four [aria-pressed=true]{background:var(--edge);border-color:var(--edge);color:var(--on);font-weight:700}
 .four .chosen>i{animation:pop .5s}
 .four .hint1{border:2px dashed var(--edge)}
@@ -233,7 +244,9 @@ button:disabled{opacity:.6;cursor:default}
 .ln span:last-child{text-align:right;color:var(--soft)}
 #recbox .decks{margin:16px 0}
 #home .fold{margin-top:14px}
-#msg:not(:empty){position:fixed;z-index:8;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:380px;margin:0 auto;padding:13px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;text-align:center;animation:toast .4s var(--spring)}
+#msg:not(:empty){position:fixed;z-index:8;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:380px;margin:0 auto;padding:13px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;text-align:center;pointer-events:none;animation:toast .4s var(--spring)}
+/* In a room the main button sits at the bottom, so messages drop in from the top instead. */
+:is(#lobby,#end):not([hidden])~#msg:not(:empty){top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;animation-name:toast2}
 .nudge{animation:shake .45s;border-color:var(--bad)}
 @keyframes join{from{opacity:0;translate:0 18px;scale:.96}}
 @keyframes grow{from{scale:0 1}}
@@ -245,6 +258,7 @@ button:disabled{opacity:.6;cursor:default}
 @keyframes breath{to{scale:1.07}}
 @keyframes rain{0%{rotate:0deg;opacity:0}8%,80%{opacity:1}100%{translate:var(--w) 112vh;rotate:var(--q);opacity:0}}
 @keyframes toast{from{translate:0 80px;opacity:0}}
+@keyframes toast2{from{translate:0 -80px;opacity:0}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}.bub,#party,.seal::after{display:none}}
 </style></head><body class="home"><div id="art" aria-hidden="true" lang="ja"></div>
 <div id="edge" aria-hidden="true" lang="ja"></div>
@@ -256,22 +270,23 @@ button:disabled{opacity:.6;cursor:default}
 <header><h1>Kana Race</h1>
 <p class="lede">Read the card. Grab the answer. Leave your friends behind.</p>
 <p class="rule">Most correct wins. Speed breaks ties.</p></header>
-<button class="main row" id="daily"><span><b>Today's challenge</b><small>One try a day. Climb the leaderboard.</small></span></button>
+<button class="main" id="daily"><span class="top"><b>Today's challenge</b><em id="hstreak" hidden></em></span><span class="minis" id="hminis" aria-hidden="true"></span><small id="hsub">Everyone gets the same five cards. One try.</small><span class="cta" id="hcta">Play today's five</span></button>
 <div class="fold">
-<button class="row" aria-expanded="false" aria-controls="soloBox"><span><b>Play solo</b><small>Pick your cards and race the computer</small></span></button>
+<button class="row" aria-expanded="false" aria-controls="soloBox"><span><b>Play solo</b><small>Practice, or race the computer</small></span></button>
 <div class="box" id="soloBox" inert><div>
 <fieldset class="pick decks"><legend>Choose your cards</legend>
 <label><input type="radio" name="set" value="h" checked><i lang="ja">あ</i>Hiragana</label>
 <label><input type="radio" name="set" value="k"><i lang="ja">ア</i>Katakana</label>
-<label><input type="radio" name="set" value="j"><i lang="ja">字</i>Kanji</label>
-<label><input type="radio" name="set" value="m"><i lang="ja">あ字</i>Mixed</label>
+<p class="lv">Kanji</p>
+<label><input type="radio" name="set" value="n"><i lang="ja">日</i>Beginner<small>N5</small></label>
+<label><input type="radio" name="set" value="i"><i lang="ja">駅</i>Medium<small>N4–N3</small></label>
+<label><input type="radio" name="set" value="x"><i lang="ja">鬼</i>Hard<small>N2–N1</small></label>
 </fieldset>
-<fieldset class="pick modes"><legend>Race against</legend>
-<label><input type="radio" name="vs" value="" checked>No one, just practice</label>
+<fieldset class="pick modes"><legend>Computer opponent</legend>
+<label><input type="radio" name="vs" value="" checked>None</label>
 <label><input type="radio" name="vs" value="easy">Easy</label>
 <label><input type="radio" name="vs" value="medium">Medium</label>
 <label><input type="radio" name="vs" value="hard">Hard</label>
-<label><input type="radio" name="vs" value="par">The clock: 4 right in 15 seconds</label>
 </fieldset>
 <button class="main" id="solo">Start</button>
 <button class="quiet" id="toSolo">High scores</button>
@@ -318,8 +333,8 @@ button:disabled{opacity:.6;cursor:default}
 <div class="head"><i lang="ja">私</i><div><h1>Privacy</h1><p>The short version</p></div></div>
 <div class="panel notes">
 <p><b>No sign-up or ads.</b> You can play without giving an email address.</p>
-<p><b>Kept on your device:</b> your name, colors, high scores and match history. Clearing your browser data removes them.</p>
-<p><b>Sent online when you race friends or play the daily challenge:</b> the name you type, your scores and a random player ID. They're stored with Google Firebase. Fonts also come from Google, so Google receives your IP address, as with most websites.</p>
+<p><b>Kept on your device:</b> your name, colors, high scores, daily streak and match history. Clearing your browser data removes them.</p>
+<p><b>Sent online when you race friends or play the daily challenge:</b> the name you type, your scores and a random player ID. They're stored with Google Firebase, which also gives your browser a random ID when the front page looks up today's best score. Fonts also come from Google, so Google receives your IP address, as with most websites.</p>
 <p><b>Visits are counted anonymously.</b> kanarace.app uses <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a> to count visits and which games get played, along with the site you came from, country, language, browser, system and screen width. It uses no cookies, and we only see totals, not who you are.</p>
 <p><b>The daily leaderboard is public.</b> Anyone can see the name on it, so use a nickname.</p>
 <p><b>Want a score removed?</b> <a href="https://github.com/Papadocolas/kana-race/issues">Ask here</a> with the name and date.</p>
@@ -348,8 +363,8 @@ button:disabled{opacity:.6;cursor:default}
 <ol class="stands" id="board"></ol>
 <div id="ask" role="status"></div>
 <div class="deckbox" id="endDeck"></div>
+<button class="main" id="copy" hidden>Share my score</button>
 <button class="main" id="again">Play again</button>
-<button id="copy" hidden>Copy my score</button>
 <button id="toLobby" hidden>Back to room</button>
 <button class="back" id="endHome">Home</button>
 </section>
@@ -363,13 +378,20 @@ const zip=c=>[...c].map((x,i)=>[x,R[i]]);
 const SETS={
 h:zip("あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"),
 k:zip("アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン"),
-j:"一:one,二:two,三:three,十:ten,百:hundred,日:sun / day,月:moon / month,火:fire,水:water,木:tree,金:gold / money,土:earth / soil,人:person,口:mouth,目:eye,手:hand,足:foot / leg,山:mountain,川:river,田:rice field,大:big,小:small,中:middle,上:up,下:down,男:man,女:woman,子:child,車:car,雨:rain,天:heaven / sky,花:flower,魚:fish,犬:dog,本:book,学:study,先:previous / ahead,生:life / birth,食:eat,見:see".split(",").map(s=>s.split(":"))};
-let rand=Math.random,mode="",bot=null,share="";
+j:"一:one,二:two,三:three,十:ten,百:hundred,日:sun / day,月:moon / month,火:fire,水:water,木:tree,金:gold / money,土:earth / soil,人:person,口:mouth,目:eye,手:hand,足:foot / leg,山:mountain,川:river,田:rice field,大:big,小:small,中:middle,上:up,下:down,男:man,女:woman,子:child,車:car,雨:rain,天:heaven / sky,花:flower,魚:fish,犬:dog,本:book,学:study,先:previous / ahead,生:life / birth,食:eat,見:see".split(",").map(s=>s.split(":")),
+// N5 beginner kanji (there is no official list, this is the commonly used one).
+n:"日:sun / day,一:one,国:country,人:person,年:year,大:big,十:ten,二:two,本:book,中:middle,長:long,出:go out,三:three,時:time,行:go,見:see,月:moon / month,分:minute / part,後:after / behind,前:before / front,生:life / birth,五:five,間:interval,上:up,東:east,四:four,今:now,金:gold / money,九:nine,入:enter,学:study,高:tall / expensive,円:yen / circle,子:child,外:outside,八:eight,六:six,下:down,来:come,気:spirit / mood,小:small,七:seven,山:mountain,話:talk,女:woman,北:north,午:noon,百:hundred,書:write,先:previous / ahead,名:name,川:river,千:thousand,水:water,半:half,男:man,西:west,電:electricity,校:school,語:language,土:earth / soil,木:tree,聞:hear / ask,食:eat,車:car,何:what,南:south,万:ten thousand,毎:every,白:white,天:heaven / sky,母:mother,火:fire,右:right,読:read,友:friend,左:left,休:rest,父:father,雨:rain".split(",").map(s=>s.split(":")),
+// Medium is JLPT N4 and N3, hard is N2 and N1.
+i:"会:meet,同:same,力:power,問:question,明:bright,京:capital city,目:eye,手:hand,口:mouth,足:foot / leg,田:rice field,花:flower,魚:fish,犬:dog,心:heart,教:teach,海:sea,売:sell,買:buy,知:know,使:use,死:death,始:begin,朝:morning,夜:night,夕:evening,終:end,広:wide,住:live / reside,少:few,町:town,急:hurry,送:send,切:cut,楽:fun / ease,着:wear / arrive,病:illness,待:wait,銀:silver,早:early,味:flavor,答:answer,音:sound,歌:song,歩:walk,走:run,風:wind,紙:paper,黒:black,赤:red,青:blue,色:color,春:spring season,夏:summer,秋:autumn,冬:winter,習:learn,駅:station,肉:meat,鳥:bird,飯:meal / rice,昼:daytime,茶:tea,牛:cow,兄:older brother,弟:younger brother,姉:older sister,妹:younger sister,重:heavy,近:near,考:think,借:borrow,貸:lend,遊:play,眠:sleep,泳:swim,忘:forget,夢:dream,静:quiet,返:return,招:invite,笑:laugh,泣:cry,怒:angry,疲:tired,迷:lost / unsure,危:dangerous,寒:cold weather,暑:hot weather,葉:leaf,雪:snow,港:harbor,薬:medicine,歯:tooth,髪:hair,箱:box,窓:window,庭:garden,神:god,戦:war,勝:win,負:lose,選:choose,盗:steal,逃:escape,追:chase,浮:float,煙:smoke".split(",").map(s=>s.split(":")),
+x:"橋:bridge,届:deliver,雲:cloud,星:star,島:island,湖:lake,岸:shore,血:blood,骨:bone,机:desk,祭:festival,祝:celebrate,捨:throw away,拾:pick up,燃:burn,凍:freeze,沈:sink,震:shake,涙:tear,灰:ash,塔:tower,城:castle,針:needle,糸:thread,布:cloth,皿:plate,鏡:mirror,壁:wall,謝:apologize,隠:hide,嵐:storm,虹:rainbow,雷:thunder,霧:fog,影:shadow,剣:sword,墓:grave,旗:flag,豚:pig,猿:monkey,亀:turtle,蛇:snake,鬼:demon,竜:dragon,波:wave,砂:sand,岩:rock,池:pond,村:village,竹:bamboo,宝:treasure,塩:salt,袋:bag,筆:writing brush,毒:poison,叫:shout,氷:ice,泥:mud,鼻:nose,腕:arm,卵:egg,虫:insect,枝:branch,柱:pillar,埋:bury,掘:dig,踊:dance,珍:rare,浅:shallow,汚:dirty,祈:pray,乾:dry,憎:hate,溶:melt,滝:waterfall,翼:wing,盾:shield,矢:arrow,弓:bow,炎:flame,穴:hole,虎:tiger,鶴:crane bird,羊:sheep,蛍:firefly,蝶:butterfly,舌:tongue,誓:vow,鎖:chain,傘:umbrella,飢:starve,酔:drunk,幻:illusion,霊:ghost,鐘:bell".split(",").map(s=>s.split(":"))};
+// Never offer these as wrong answers for each other: the meanings are too close to be fair.
+const NEAR=["前先","話語","間時分","出外","気生","書読","行来出","寒冬雪","暑夏","夕夜昼朝","歩走","教習知","遊楽","疲病","海港","売買","借貸","返送","肉牛","問答","戦勝","勝選","迷忘負","逃追","終死","雲霧","嵐雷","島岸","湖池波滝","燃炎灰","凍氷溶","城塔","弓矢","剣盾","霊鬼幻影","祈誓祝謝","埋墓掘穴","砂泥岩","捨拾","糸布針"],near=(a,b)=>NEAR.some(g=>g.includes(a)&&g.includes(b));
+let rand=Math.random,mode="",bot=null;
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rand()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const val=n=>document.querySelector(`[name=${n}]:checked`).value;
 function deck(s=val("set")){return Array.from({length:5},()=>s).map(x=>x==="m"?mix(["h","k","j"])[0]:x).reduce((d,key)=>{
  const pool=mix(SETS[key]).filter(c=>!d.some(q=>q.c===c[0]));const [c,a]=pool[0];
- d.push({c,a,o:mix([a,...pool.slice(1,4).map(p=>p[1])])});return d},[])}
+ d.push({c,a,o:mix([a,...pool.slice(1).filter(p=>key==="h"||key==="k"||key==="j"||!near(c,p[0])).slice(0,3).map(p=>p[1])])});return d},[])}
 const calm=matchMedia("(prefers-reduced-motion:reduce)"),wait=ms=>new Promise(r=>setTimeout(r,ms));
 let at="home",turn=0;
 async function show(id){const t=++turn;$("msg").textContent="";
@@ -379,7 +401,7 @@ async function show(id){const t=++turn;$("msg").textContent="";
   if(t!==turn)return}
  $(at).classList.remove("exit","enter");
  for(const s of ["home","daily-page","records","settings","privacy","lobby","game","end"])$(s).hidden=s!==id;
- at=id;document.body.className=id==="home"?"home":"";scrollTo(0,0);enterAnim(id);
+ at=id;if(id==="home")goHome();document.body.className=id==="home"?"home":"";scrollTo(0,0);enterAnim(id);
  if(id==="game"&&!calm.matches)await wait(520)}
 function enterAnim(id){const e=$(id);e.classList.add("enter");setTimeout(()=>e.classList.remove("enter"),850)}
 function deal(c){const e=$("tile");e.textContent=c;e.className="tile";void e.offsetWidth;e.className="tile deal"}
@@ -545,10 +567,10 @@ const setVote=v=>{mine.vote=v;const p=save({vote:v});board();return p};
 const BOTS={easy:[4,6,.65],medium:[2.5,4,.8],hard:[1.3,2.3,.95]};
 const rank=(a,b)=>b.done-a.done||b.correct-a.correct||a.time-b.time;
 const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
-// Four card tiles. The host's tap chooses the deck; a guest's tap only suggests one, shown as their tile on the card.
-function deckPick(box,o){if(!box.firstChild){const g=el("div","four");for(const [k,[c,t]] of Object.entries(DECKS)){const i=el("i","",c);i.lang="ja";const b=el("button","",i,t,el("span","votes"));b.dataset.d=k;g.append(b)}box.append(el("h2",""),el("p",""),g)}
+// The card tiles. The host's tap chooses the deck; a guest's tap only suggests one, shown as their tile on the card.
+function deckPick(box,o){if(!box.firstChild){const g=el("div","four");for(const [k,[c,,t,lv]] of Object.entries(DECKS)){const i=el("i","",c);i.lang="ja";const b=el("button","",i,t,...(lv?[el("small","",lv)]:[]),el("span","votes"));b.dataset.d=k;if(k==="n")g.append(el("p","lv","Kanji"));g.append(b)}box.append(el("h2",""),el("p",""),g)}
  const [h,p,g]=box.children;h.textContent=o.title;p.textContent=o.note;p.hidden=!o.note;
- for(const b of g.children){const k=b.dataset.d,on=k===o.now,v=o.votes.filter(x=>x.pick===k),sig=v.map(x=>x.id+x.name).join();
+ for(const b of g.querySelectorAll("button")){const k=b.dataset.d,on=k===o.now,v=o.votes.filter(x=>x.pick===k),sig=v.map(x=>x.id+x.name).join();
   if(on&&b.getAttribute("aria-pressed")==="false"){b.classList.remove("chosen");void b.offsetWidth;b.classList.add("chosen")}
   b.setAttribute("aria-pressed",on);b.classList.toggle("hint1",!!o.mine&&o.mine===k&&!on);b.onclick=()=>o.pick(k);
   b.setAttribute("aria-label",DECKS[k][1]+(v.length?`, suggested by ${v.map(x=>x.name).join(" and ")}`:""));
@@ -561,8 +583,9 @@ function roomDecks(here){const isHost=room.host===pid,h=here.find(p=>p.id===room
    else{save({pick:mine.pick===k?"":k});board()}}};
  deckPick($("roomDeck"),{...o,title:"Cards"});if(ready===round&&round)deckPick($("endDeck"),{...o,title:"Next round's cards"})}
 function soloDeck(){deckPick($("endDeck"),{title:"Change cards",note:"",now:val("set"),votes:[],pick:k=>{document.querySelector(`[name=set][value=${k}]`).checked=true;soloDeck()}})}
-const DECKS={h:["あ","Hiragana"],k:["ア","Katakana"],j:["字","Kanji"],m:["あ字","Mixed"]};
-const MODES=[["practice","練","Practice"],["easy","易","Easy computer"],["medium","中","Medium computer"],["hard","難","Hard computer"],["par","時","Beat the clock"]];
+const DECKS={h:["あ","Hiragana","Hiragana"],k:["ア","Katakana","Katakana"],n:["日","Beginner kanji","Beginner","N5"],i:["駅","Medium kanji","Medium","N4–N3"],x:["鬼","Hard kanji","Hard","N2–N1"]};
+const deckName=k=>DECKS[k]?DECKS[k][1]:"different cards";
+const MODES=[["practice","練","Practice"],["easy","易","Easy computer"],["medium","中","Medium computer"],["hard","難","Hard computer"]];
 let solo="h",day=null;
 function today(){const d=new Date();return{n:String(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),date:d.toLocaleDateString("en-CA"),label:d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}}
 function startSolo(type){mode=type;code=null;type==="daily"?(myDaily(today().n)?tally("daily-practice","Practiced the daily cards"):tally("daily-start","Started the daily challenge")):tally("solo-"+(type||"practice"),"Played solo: "+(type||"practice"));let cards;solo=val("set");
@@ -582,9 +605,6 @@ function finish(correct,time,marks){
   if(o.res==="loss")o.sub=`You were ${gap(c,me)} behind. Try again!`;
   o.fresh=keepBest(o.res==="win",correct,time);render($("board"),rows,stand);return reveal(o)}
  render($("board"),[me],stand);
- if(mode==="par"){const won=correct>=4&&time<=15,fresh=keepBest(won,correct,time);
-  return reveal(won?{seal:"勝",mood:"win",title:"You beat the clock!",sub:`${secs(15-time)} to spare.`,party:true,fresh}
-   :{seal:"惜",mood:"loss",title:"So close!",sub:correct<4?`You need 4 right. You got ${correct}.`:`${secs(time-15)} over the 15 seconds.`,fresh})}
  const fresh=keepBest(false,correct,time);
  reveal(correct===5?{seal:"満",mood:"win",title:"Perfect!",sub:`All five in ${secs(time)}.`,party:true,fresh}
   :correct>2?{seal:"良",mood:"",title:"Nice run!",sub:`${correct} right in ${secs(time)}.`,fresh}:{seal:"練",mood:"",title:"Keep at it",sub:"Every round makes the next one easier.",fresh})}
@@ -593,11 +613,19 @@ function finish(correct,time,marks){
 let dailyOff=null,dailyDay="",dailyRows=null,dailyUid="",dailyErr="";
 const myDaily=n=>{const s=store.get("daily2");return s&&s.day===n?s:null};
 const scores=n=>`daily/${n}/scores`;
+// Days in a row with the daily challenge finished, kept on this device. Still alive if the last one was yesterday.
+const streakNow=()=>{const s=store.get("daily2"),k=store.get("streak")||(s?{last:+s.day,n:1}:null),d=+today().n;return k&&k.last>=d-1?k.n:0};
+function addStreak(n){const s=store.get("daily2"),k=store.get("streak")||(s?{last:+s.day,n:1}:null);if(k&&k.last===+n)return;store.set("streak",{last:+n,n:k&&k.last===n-1?k.n+1:1})}
+const until=()=>{const left=new Date().setHours(24,0,0,0)-Date.now();return`${left/36e5|0}h ${left/6e4%60|0}m`};
+// The result as text to send to friends. It never gives the cards away.
+const shareText=s=>{const k=streakNow();return`Kana Race daily, ${new Date(s.date+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})}\n${s.marks}\n${s.correct}/5 in ${secs(s.ms/1000)}${k>1?`, ${k}-day streak`:""}\nSame five cards for everyone. Can you beat me?\nhttps://kanarace.app/?ref=share`};
+async function shareScore(){const s=myDaily(at==="end"&&day?day.n:today().n);if(!s)return;const t=shareText(s);tally("daily-share","Shared a daily score");
+ if(navigator.share&&matchMedia("(pointer:coarse)").matches)try{return await navigator.share({text:t})}catch(e){if(e.name==="AbortError")return}
+ navigator.clipboard.writeText(t).then(()=>say("Score copied. Paste it to a friend!")).catch(()=>say(t))}
 function finishDaily(correct,time,marks){let s=myDaily(day.n);const first=!s;
- if(first){tally("daily-finish","Finished the daily challenge");s={day:day.n,date:day.date,name:myName(),correct,ms:Math.max(2000,Math.round(time*1000)),marks,sent:false};store.set("daily2",s)}
- share=`Kana Race daily ${s.date}\n${s.marks}\n${s.correct}/5 in ${secs(s.ms/1000)}${window.claude?"":"\n"+location.href.split("#")[0]}`;
- $("copy").hidden=false;$("again").textContent="Practice these cards";
- reveal(first?{seal:correct===5?"満":"日",mood:correct===5?"win":"",title:correct===5?"Perfect!":"Challenge done!",sub:`${correct}/5 in ${secs(time)}. Adding you to the leaderboard…`,party:correct>=4}
+ if(first){tally("daily-finish","Finished the daily challenge");addStreak(day.n);s={day:day.n,date:day.date,name:myName(),correct,ms:Math.max(2000,Math.round(time*1000)),marks,sent:false};store.set("daily2",s)}
+ $("copy").hidden=false;$("again").className="";$("again").textContent="Practice these cards";
+ reveal(first?{seal:correct===5?"満":"日",mood:correct===5?"win":"",title:correct===5?"Perfect!":"Challenge done!",sub:`${correct}/5 in ${secs(time)}. Adding you to the leaderboard…`,party:correct>=4,fresh:streakNow()>1?`${streakNow()}-day streak!`:""}
   :{seal:"練",mood:"",title:"Practice run",sub:`${correct}/5 in ${secs(time)}. Your counted score is ${s.correct}/5 in ${secs(s.ms/1000)}.`});
  drawDaily();openBoard(day.n);if(!first)return;
  const mine=run,n=day.n,score=`${correct}/5 in ${secs(time)}.`,tell=t=>{const p=$("banner").querySelector("p");if(p&&run===mine&&at==="end")p.textContent=score+" "+t};
@@ -612,7 +640,7 @@ function saveDaily(n){const s=myDaily(n);if(!s||s.sent)return Promise.resolve(tr
 async function putDaily(l,n){const s=myDaily(n);if(!s||s.sent)return;const name=safeName(s.name),ms=Math.max(2000,s.ms),r=l.doc(scores(n)+"/"+l.uid);let had=null;
  const nudges=[6000,15000].map(t=>setTimeout(()=>l.wake&&l.wake(),t)); // reconnects if the line has gone quiet
  try{await r.set({name,correct:s.correct,ms,points:s.correct*100000-ms})}catch(e){const g=await r.get();if(!g.exists)throw e;had=g.data()}finally{nudges.forEach(clearTimeout)}
- store.set("daily2",{...s,name,ms,...(had?{name:had.name,correct:had.correct,ms:had.ms}:{}),sent:true})}
+ leadAt=0;lead=null;store.set("daily2",{...s,name,ms,...(had?{name:had.name,correct:had.correct,ms:had.ms}:{}),sent:true})}
 async function myRank(n){const s=myDaily(n);if(!s||!s.sent)return 0;return 1+await(await ranks()).above(scores(n),s.correct*100000-s.ms)}
 function closeBoard(){if(dailyOff)dailyOff();dailyOff=null;dailyDay="";dailyRows=null;dailyErr=""}
 async function openBoard(n){dailyErr="";
@@ -630,13 +658,30 @@ function drawDaily(){const n=(at==="end"||at==="game")&&day?day.n:today().n,s=my
  if(at!=="daily-page"&&at!=="home")return;
  render($("dboard"),dailyRows?rows:[],stand);
  $("dnote").textContent=dailyErr?"The leaderboard can't be reached right now. You can still play, and your score will be added later.":!dailyRows?"Loading today's scores…":rows.length?"":"No scores yet today. Set the first one!"}
-function dailyCard(){const t=today(),s=myDaily(t.n),left=864e5-(Date.now()-new Date().setHours(0,0,0,0)),b=$("dcard");$("dday").textContent=t.label;
- const go=el("button","main",s?"Practice today's cards":"Start today's challenge");go.id="dgo";
- if(s){b.replaceChildren(el("ol","stands",stand({name:s.name,me:true,correct:s.correct,time:s.ms/1000,done:true},8)),el("small","",`You've played today. New cards in ${left/36e5|0}h ${left/6e4%60|0}m.`),go);b.querySelector(".place").textContent="✓"}
+function dailyCard(){const t=today(),s=myDaily(t.n),k=streakNow(),b=$("dcard");$("dday").textContent=t.label;
+ const go=el("button",s?"":"main",s?"Practice today's cards":"Start today's challenge");go.id="dgo";
+ const sh=el("button","main","Share my score");sh.id="dshare";sh.onclick=shareScore;
+ if(s){b.replaceChildren(el("ol","stands",stand({name:s.name,me:true,correct:s.correct,time:s.ms/1000,done:true},8)),el("small","",(k>1?`${k}-day streak! `:"")+`New cards in ${until()}.`+(k>1?" Come back to keep it going.":" Come back tomorrow to start a streak.")),sh,go);b.querySelector(".place").textContent="✓"}
  else{const i=el("input");i.id="dname";i.placeholder="Your name";i.maxLength=16;i.setAttribute("aria-label","Your name on the leaderboard");i.value=$("name").value;i.oninput=()=>{$("name").value=i.value;store.set("name",i.value)};
-  b.replaceChildren(el("p","lede","Five cards. One try."),el("small","","Everyone gets the same cards today, and only your first run counts."),i,go)}
+  b.replaceChildren(el("p","lede","Five cards. One try."),el("small","","Everyone gets the same cards today, and only your first run counts."+(k?` Play to make it ${k+1} days in a row.`:"")),i,go)}
  go.onclick=()=>{const i=$("dname");if(i){if(!checkName(i,"Add a name for the leaderboard first."))return;$("name").value=i.value;store.set("name",i.value)}startSolo("daily")}}
 function showDaily(){dailyCard();$("dboard").replaceChildren();$("dnote").textContent="Loading today's scores…";show("daily-page").then(()=>{drawDaily();openBoard(today().n)})}
+
+// The front page card: an invitation before today's run, and the result after it.
+let lead=null,leadAt=0;
+function homeCard(){const t=today(),s=myDaily(t.n),k=streakNow(),L=lead&&lead.n===t.n?lead:null,top=L&&L.top,mine=top&&top.id===L.uid;
+ const sig=JSON.stringify([t.n,s&&s.marks]),m=$("hminis");
+ if(m.dataset.s!==sig){m.dataset.s=sig;m.className="minis"+(s?"":" todo");m.replaceChildren(...(s?[...s.marks]:[..."?????"]).map((c,i)=>{const e=el("i",c==="🟥"?"no":"",c==="?"?c:c==="🟥"?"✕":"○");e.style.setProperty("--k",i);return e}))}
+ $("hstreak").hidden=!(k>1||(k&&!s));$("hstreak").textContent=k+"-day streak";
+ const best=top&&`${top.correct}/5 in ${secs(top.ms/1000)}`;
+ $("hsub").textContent=s?`You got ${s.correct}/5 in ${secs(s.ms/1000)}. `+(mine?"You're in the lead!":top?`${top.name} leads with ${best}.`:`New cards in ${until()}.`)
+  :top?`${top.name} leads with ${best}. Can you beat that?`:L?"No scores yet today. Set the first one!":"Everyone gets the same five cards. One try.";
+ $("hcta").textContent=s?"See the leaderboard":k?`Play to make it ${k+1} days`:"Play today's five"}
+// Asks for today's best score only, at most once a minute, and leaves the card as it is if there's no connection.
+async function loadLead(){const n=today().n;if(lead&&lead.n===n&&Date.now()-leadAt<6e4)return;leadAt=Date.now();
+ try{const l=await ranks();if(!l)return;let off=null,done=false;off=l.top(scores(n),1,q=>{if(done)return;done=true;const d=q.docs[0],v=d&&d.data();lead={n,uid:l.uid,top:v?{id:d.id,correct:v.correct,ms:v.ms,name:safeName(v.name)}:null};leadAt=Date.now();homeCard();setTimeout(()=>off&&off())},()=>{})}catch(e){console.warn("Couldn't load today's best score",e)}}
+function goHome(){homeCard();loadLead()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&at==="home")goHome()});
 
 // ---- records ----
 const ago=t=>new Date(t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
@@ -649,7 +694,7 @@ function drawRecords(){const box=$("recbox"),kids=[];
    kids.push(el("article","match "+m.res,el("header","",i,el("div","",el("b","",{win:"Beat ",loss:"Lost to "}[m.res]?({win:"Beat ",loss:"Lost to "}[m.res]+(m.res==="loss"?m.rows[0].name:others)):"Drew with "+others),el("small","",ago(m.t)))),
     ...m.rows.map(r=>el("div","ln",el("span","",r.me?r.name+" (you)":r.name),el("b","",r.done?r.correct+"/5":"–"),el("span","",r.done?secs(r.time):"left")))))}
  }else{const all=store.get("solo",{}),d=box.dataset.d||val("set"),f=el("fieldset","pick decks");box.dataset.d=d;
-  for(const [k,[g,t]] of Object.entries(DECKS)){const r=el("input");r.type="radio";r.name="rset";r.value=k;r.checked=k===d;r.onchange=()=>{box.dataset.d=k;drawRecords();box.querySelector(":checked").focus()};const i=el("i","",g);i.lang="ja";f.append(el("label","",r,i,t))}
+  for(const [k,[g,,t,lv]] of Object.entries(DECKS)){if(k==="n")f.append(el("p","lv","Kanji"));const r=el("input");r.type="radio";r.name="rset";r.value=k;r.checked=k===d;r.onchange=()=>{box.dataset.d=k;drawRecords();box.querySelector(":checked").focus()};const i=el("i","",g);i.lang="ja";f.append(el("label","",r,i,t,...(lv?[el("small","",lv)]:[])))}
   const list=el("ol","stands");MODES.forEach(([m,g,t])=>{const r=all[m+"|"+d],i=el("i","ava",g);i.lang="ja";i.style.setProperty("--a","var(--h)");
    const note=!r?"Not played yet":`${r.plays} ${r.plays===1?"game":"games"}`+(m==="practice"?"":`, ${r.wins} won`);
    list.append(el("li","stand seat "+(r?"":"open"),i,el("span","who",el("b","",t),el("small","",note),...(r?[pips(r.best.correct)]:[])),r?el("span","res",el("b","",r.best.correct+"/5"),el("small","",secs(r.best.time))):""))});
@@ -709,7 +754,7 @@ async function enter(c,create){
   await save({name:myName(),round:-1,correct:0,time:0,done:false,vote:0,pick:""});
   const lost=()=>say("Lost connection to the room. Leave and rejoin.");
   unsubs=[db.collection(`rooms/${c}/players`).onSnapshot(gotPlayers,lost),
-   ref.onSnapshot(s=>{if(s.exists){const old=room;room=s.data();if(old&&old.set!==room.set&&room.host!==pid&&!playing)say(`${(players.find(p=>p.id===room.host)||{name:"The host"}).name} switched to ${DECKS[room.set][1]}`);tryStart();if(!playing)board()}},lost)];
+   ref.onSnapshot(s=>{if(s.exists){const old=room;room=s.data();if(old&&old.set!==room.set&&room.host!==pid&&!playing)say(`${(players.find(p=>p.id===room.host)||{name:"The host"}).name} switched to ${deckName(room.set)}`);tryStart();if(!playing)board()}},lost)];
  }catch(e){console.error(e);say("Couldn't open the room. "+HELP)}
 }
 $("solo").onclick=()=>startSolo(val("vs"));
@@ -719,7 +764,7 @@ document.querySelectorAll("[name=rec]").forEach(r=>r.onchange=drawRecords);
 $("toLobby").onclick=()=>{declined="";setVote(0);show("lobby")};
 $("room").onclick=()=>navigator.clipboard.writeText(code).then(()=>say("Room code copied")).catch(()=>say("Room code: "+code));
 $("name").value=store.get("name","");$("name").oninput=()=>{$("name").classList.remove("nudge");store.set("name",$("name").value)};
-$("copy").onclick=()=>navigator.clipboard.writeText(share).then(()=>say("Copied")).catch(()=>say(share));
+$("copy").onclick=shareScore;
 {let d="";
 for(let i=0;i<46;i++){const o=(i/45-.5)*2,edge=Math.abs(o),len=1-Math.random()*(.05+edge*.3)-(Math.random()<.3?Math.random()*.4:0),a0=2.1+Math.random()*.07,w=Math.random()*6;let p="";
  for(let k=0;k<=60;k++){const t=k/60,a=a0+t*5.85,r=205+o*(30-19*t)+Math.sin(t*9+w)*.9+t*9;p+=(k?"L":"M")+(250+Math.cos(a)*r).toFixed(1)+" "+(250+Math.sin(a)*r*.97).toFixed(1)}
@@ -780,5 +825,5 @@ $("prefs").onclick=()=>show("settings");$("toPrivacy").onclick=()=>show("privacy
 const heads=[...document.querySelectorAll(".fold>.row")];
 heads.forEach(h=>h.onclick=()=>{const open=h.getAttribute("aria-expanded")!=="true";
  heads.forEach(x=>{const on=x===h&&open;x.setAttribute("aria-expanded",on);x.nextElementSibling.inert=!on})});
-paint();enterAnim("home");
+paint();enterAnim("home");homeCard();setTimeout(loadLead,900);
 </script></body></html>

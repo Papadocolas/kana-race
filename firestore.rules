@@ -7,7 +7,7 @@ service cloud.firestore {
         return d.keys().hasOnly(['round', 'deck', 'host', 'set'])
           && d.keys().hasAll(['round', 'deck', 'host', 'set'])
           && d.host is string
-          && d.set in ['h', 'k', 'j', 'm']
+          && d.set in ['h', 'k', 'j', 'm', 'n', 'i', 'x']
           && d.round is int
           && d.deck is string
           && d.deck.size() < 2000;
@@ -52,7 +52,7 @@ service cloud.firestore {
             && d.time is number && d.time >= 0 && d.time <= 60
             && d.done is bool
             && d.vote is int
-            && d.pick in ['', 'h', 'k', 'j', 'm']
+            && d.pick in ['', 'h', 'k', 'j', 'm', 'n', 'i', 'x']
             && d.at == request.time;
         }
         allow read: if request.auth != null;
